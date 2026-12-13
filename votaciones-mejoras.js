@@ -39,6 +39,7 @@ css.textContent = `
 .dd-conf{position:fixed;top:-12px;width:8px;height:14px;z-index:3000;animation:ddFall 2.6s ease-in forwards;pointer-events:none}
 @keyframes ddFall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.nominee-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 @media (max-width:768px){#ddChips{top:60px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.nominee-card,.nominee-img{transition:none!important}}`;
 document.head.appendChild(css);
@@ -98,10 +99,10 @@ window.mostrarFormularioEditar = function (id) {
     <div style="max-height:50vh;overflow-y:auto">${(nom.comentarios || []).map(c => `<p style="padding:10px 0;border-bottom:1px solid var(--border-color);font-size:14px">${esc(c)}</p>`).join('') || `<p style="text-align:center;color:var(--text-muted)">${t('nocom')}</p>`}</div>
     <button class="btn-modal cancel" id="ddBk">${t('back')}</button>`);
   $('#ddDel').onclick = async () => {
-    if (!confirm(t('confirmDel'))) return;
+    if (!(await window.ddConfirm(t('confirmDel')))) return;
     try { const { db, appId, doc } = window.fb, m = await import(FS);
       await m.deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_nominees', id)); cerrarModal();
-    } catch { alert('Error'); }
+    } catch { window.ddNotify('Error'); }
   };
 };
 // volver desde comentarios: reabre el formulario del último nominado editado
@@ -178,6 +179,7 @@ function refresh() {
   mo.disconnect();
   try {
     clean(cont); chips(); shuffle(); winners(); trNodes(cont); trNodes($('#shareCardRender'));
+    $$('.nominee-name', cont).forEach(n => { n.title = n.textContent.trim(); });
     document.body.classList.toggle('dd-hide', OCULTAR_CONTEOS && !esAdmin);
     const done = totalCategoriasGlobal > 0 && categoriasVotadasGlobal === totalCategoriasGlobal && !configGlobal.votacionesCerradas;
     if (prevDone === false && done) { say(t('done')); confetti(); }
