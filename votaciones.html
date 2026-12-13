@@ -817,7 +817,7 @@
                 `);
             }).catch(err => {
                 console.error("Error al votar: ", err);
-                alert("Hubo un error registrando tu voto.");
+                ddNotify("Hubo un error registrando tu voto.");
             });
         }
 
@@ -843,7 +843,7 @@
             });
 
             if(votosRealizados === 0) {
-                alert(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
+                ddNotify(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
                 return;
             }
 
@@ -914,14 +914,9 @@
         }
 
         window.verificarAdminAwards = function(accion = 'menu', nomineeId = null) {
-            if (document.getElementById('adminPassAwards').value === 'admin540') {
-                esAdmin = true;
-                renderizarVotaciones();
-                if (accion === 'editar' && nomineeId) mostrarFormularioEditar(nomineeId);
-                else mostrarFormularioAdmin();
-            } else {
-                abrirModalHTML(`<h3 class="modal-title" style="color:#d9534f;">Incorrect</h3><button class="btn-modal" onclick="cerrarModal()">Close</button>`);
-            }
+            // Contraseña fija eliminada: el acceso lo valida Firebase Auth (votaciones-mejoras.js).
+            if (typeof window.pedirPasswordAdmin === 'function') return window.pedirPasswordAdmin(accion, nomineeId);
+            ddNotify('Admin login unavailable');
         }
 
         function mostrarFormularioAdmin() {
@@ -957,7 +952,7 @@
             const { db, appId, doc, setDoc } = window.fb;
             const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'awards_settings', 'config');
             await setDoc(configRef, { votacionesCerradas: cerrar }, { merge: true });
-            alert(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
+            ddNotify(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
             mostrarFormularioAdmin();
         }
 
@@ -994,7 +989,7 @@
             const btnGuardar = document.getElementById('btnGuardarNom');
 
             if (!nombre || !categoria || fileInput.files.length === 0) {
-                alert("Completa nombre, categoría e imagen."); return;
+                ddNotify("Completa nombre, categoría e imagen."); return;
             }
 
             btnGuardar.disabled = true; loader.style.display = 'block';
@@ -1016,7 +1011,7 @@
 
                 abrirModalHTML(`<h3 class="modal-title" style="color:var(--gold);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
             } catch (error) {
-                console.error(error); alert("Error en el proceso.");
+                console.error(error); ddNotify("Error en el proceso.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
@@ -1071,11 +1066,12 @@
                 });
                 cerrarModal();
             } catch (error) {
-                console.error(error); alert("Error al actualizar.");
+                console.error(error); ddNotify("Error al actualizar.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
     </script>
+    <script src="dd-ui.js"></script>
     <script src="votaciones-mejoras.js"></script>
 </body>
 </html>
