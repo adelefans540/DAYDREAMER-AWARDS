@@ -878,9 +878,9 @@
             aplicarIdioma();
         }
         window.verificarAdmin = function() {
-            if(document.getElementById('adminPass').value === 'admin540') {
-                cerrarAdminModal(); document.getElementById('view-user').style.display = 'none'; document.getElementById('view-admin').style.display = 'block';
-            } else { alert("Incorrect Password"); }
+            // Contraseña fija eliminada: el acceso lo valida Firebase Auth (certificados-mejoras.js).
+            if (typeof window.pedirPasswordAdmin === 'function') return window.pedirPasswordAdmin();
+            ddNotify('Admin login unavailable');
         }
         window.cerrarAdminModal = function() { document.getElementById('adminModalOverlay').classList.remove('active'); }
         window.cerrarAdmin = function() {
@@ -919,7 +919,7 @@
         }
 
         window.deleteWinner = async function(id) {
-            if(!confirm("Are you sure you want to delete this certificate?")) return;
+            if(!(await window.ddConfirm("Are you sure you want to delete this certificate?"))) return;
             try {
                 await deleteDoc(doc(db, `artifacts/${appId}/public/data/certificates`, id));
                 showToast("Certificate deleted successfully");
@@ -935,7 +935,7 @@
 
         adminForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if(!isAuthReady) return alert("Firebase not connected yet.");
+            if(!isAuthReady) return ddNotify("Firebase not connected yet.");
             
             const name = document.getElementById('admin-name').value.trim();
             const category = document.getElementById('admin-category').value.trim();
@@ -1018,6 +1018,7 @@
         });
 
     </script>
+    <script src="dd-ui.js"></script>
     <script type="module" src="certificados-mejoras.js"></script>
 </body>
 </html>
