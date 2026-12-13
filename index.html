@@ -872,7 +872,7 @@
  
         // --- NEWS EDITING AND DELETION FUNCTIONS ---
         window.eliminarNoticia = async function(id) {
-            if(confirm("Are you sure you want to permanently delete this announcement?")) {
+            if(await window.ddConfirm("Are you sure you want to permanently delete this announcement?")) {
                 try {
                     const { db, appId, doc, deleteDoc } = window.fb;
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_noticias', id));
@@ -939,13 +939,9 @@
         }
  
         window.verificarAdmin = function() {
-            if (document.getElementById('adminPass').value === 'admin540') {
-                window.isAdmin = true; 
-                mostrarMenuAdmin();
-                cargarNoticias(); 
-            } else {
-                mostrarAlerta("Incorrect password", "fa-times-circle", "#ff4444"); cerrarAdminModal();
-            }
+            // Contraseña fija eliminada: el acceso lo valida Firebase Auth (mejoras.js).
+            if (typeof window.pedirPasswordAdmin === 'function') return window.pedirPasswordAdmin();
+            ddNotify('Admin login unavailable');
         }
  
         function mostrarMenuAdmin() {
@@ -1156,6 +1152,7 @@
             }
         }
     </script>
+    <script src="dd-ui.js"></script>
     <script src="mejoras.js" defer></script>
 </body>
 </html>
