@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daydreamers Awards 2027 | Maintenance</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Cinzel/Montserrat for metallic gala typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAAW-bBHn7MXXJNsVW0EAiH5kf69C9DAeg",
+            authDomain: "app-de-proyectos-3279c.firebaseapp.com",
+            projectId: "app-de-proyectos-3279c",
+            storageBucket: "app-de-proyectos-3279c.firebasestorage.app",
+            messagingSenderId: "1055271736396",
+            appId: "1:1055271736396:web:e486e47d23f1c6420f50e9",
+            measurementId: "G-09W0G43NXG"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'adele-fans-app';
+
+        signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
+
+        window.subscribeEmail = async (email) => {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers'), {
+                email: email,
+                fechaRegistro: new Date().toISOString(),
+                source: 'maintenance_2027'
+            });
+        };
+    </script>
+
+    <style>
+        :root {
+            --bg-black: #030306;
+            --chrome-light: #ffffff;
+            --chrome-mid: #cbd5e1;
+            --chrome-dark: #475569;
+            --iridescent-blue: #38bdf8;
+            --iridescent-purple: #c084fc;
+            --iridescent-pink: #f472b6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .font-gala {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Background ambient iridescent glow */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(192, 132, 252, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(99, 102, 241, 0.18) 0%, transparent 50%),
+                radial-gradient(circle at 80% 85%, rgba(244, 114, 182, 0.12) 0%, transparent 40%);
+        }
+
+        /* Iridescent metallic ribbons inspired by poster */
+        .ribbon {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(0.5px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.7;
+        }
+
+        .ribbon-top-left {
+            width: 420px;
+            height: 420px;
+            top: -180px;
+            left: -160px;
+            border: 14px solid transparent;
+            background: linear-gradient(var(--bg-black), var(--bg-black)) padding-box,
+                        linear-gradient(135deg, #ffffff, #38bdf8, #c084fc, #f472b6, #94a3b8) border-box;
+            transform: rotate(-25deg);
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.25), inset 0 0 20px rgba(192, 132, 252, 0.2);
+            animation: floatRibbon 10s ease-in-out infinite alternate;
+        }
+
+        .ribbon-top-right {
+            width: 380px;
+            height: 380px;
+            top: -150px;
+            right: -150px;
+            border: 12px solid transparent;
+            background: linear-gradient(var(--bg-black), var(--bg-black)) padding-box,
+                        linear-gradient(225deg, #e2e8f0, #f472b6, #818cf8, #38bdf8, #ffffff) border-box;
+            transform: rotate(35deg);
+            box-shadow: 0 0 35px rgba(192, 132, 252, 0.25), inset 0 0 20px rgba(56, 189, 248, 0.2);
+            animation: floatRibbon 12s ease-in-out infinite alternate-reverse;
+        }
+
+        .ribbon-bottom-left {
+            width: 460px;
+            height: 460px;
+            bottom: -240px;
+            left: -190px;
+            border: 16px solid transparent;
+            background: linear-gradient(var(--bg-black), var(--bg-black)) padding-box,
+                        linear-gradient(45deg, #38bdf8, #ffffff, #c084fc, #64748b) border-box;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.22);
+            animation: floatRibbon 14s ease-in-out infinite alternate;
+        }
+
+        .ribbon-bottom-right {
+            width: 440px;
+            height: 440px;
+            bottom: -220px;
+            right: -180px;
+            border: 15px solid transparent;
+            background: linear-gradient(var(--bg-black), var(--bg-black)) padding-box,
+                        linear-gradient(315deg, #f472b6, #38bdf8, #ffffff, #a855f7) border-box;
+            box-shadow: 0 0 40px rgba(244, 114, 182, 0.22);
+            animation: floatRibbon 11s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatRibbon {
+            0% { transform: translateY(0px) rotate(0deg) scale(1); }
+            100% { transform: translateY(15px) rotate(6deg) scale(1.03); }
+        }
+
+        /* Chrome metallic text effects */
+        .chrome-text {
+            background: linear-gradient(
+                180deg,
+                #ffffff 0%,
+                #dbeafe 22%,
+                #94a3b8 48%,
+                #f8fafc 55%,
+                #64748b 78%,
+                #e2e8f0 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 18px rgba(148, 163, 184, 0.35));
+        }
+
+        .chrome-title-large {
+            background: linear-gradient(
+                180deg,
+                #ffffff 0%,
+                #e0f2fe 28%,
+                #64748b 49%,
+                #f8fafc 52%,
+                #c084fc 75%,
+                #38bdf8 90%,
+                #ffffff 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.4));
+        }
+
+        /* Horizontal glowing flare divider */
+        .flare-line {
+            position: relative;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.8), #ffffff, rgba(192, 132, 252, 0.8), transparent);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
+        }
+
+        .flare-line::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 3px;
+            background: radial-gradient(circle, #ffffff 0%, rgba(56, 189, 248, 0.6) 40%, transparent 100%);
+            filter: blur(1px);
+        }
+
+        /* Hourglass Sand Falling Animation */
+        .sand-stream {
+            animation: sandFlow 1.8s linear infinite;
+        }
+
+        @keyframes sandFlow {
+            0% { stroke-dashoffset: 24; opacity: 0.9; }
+            50% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.9; }
+        }
+
+        .sand-top {
+            animation: sandShrink 12s ease-in-out infinite alternate;
+            transform-origin: center bottom;
+        }
+
+        .sand-bottom {
+            animation: sandGrow 12s ease-in-out infinite alternate;
+            transform-origin: center bottom;
+        }
+
+        @keyframes sandShrink {
+            0% { transform: scaleY(1); }
+            100% { transform: scaleY(0.65); }
+        }
+
+        @keyframes sandGrow {
+            0% { transform: scaleY(0.7); }
+            100% { transform: scaleY(1.05); }
+        }
+
+        /* Glass card styling */
+        .glass-panel {
+            background: rgba(15, 18, 28, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* Sparkle stars */
+        .sparkle {
+            position: fixed;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkle 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #fff, 0 0 18px #38bdf8; }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative">
+
+    <!-- Ambient Background & Metallic Iridescent Ribbons -->
+    <div class="ambient-bg"></div>
+    <div class="ribbon ribbon-top-left hidden sm:block"></div>
+    <div class="ribbon ribbon-top-right hidden sm:block"></div>
+    <div class="ribbon ribbon-bottom-left hidden sm:block"></div>
+    <div class="ribbon ribbon-bottom-right hidden sm:block"></div>
+
+    <!-- Subtle Sparkles Container -->
+    <div id="sparkles-container"></div>
+
+    <!-- Main Centered Content -->
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center px-4 sm:px-6 py-12 text-center w-full max-w-4xl mx-auto">
+
+        <!-- Chrome "D" Microphone Emblem (SVG) -->
+        <div class="mb-5 relative flex items-center justify-center">
+            <div class="absolute w-32 h-32 rounded-full bg-blue-500/20 blur-2xl"></div>
+            <svg width="115" height="125" viewBox="0 0 140 150" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_20px_rgba(255,255,255,0.35)]">
+                <defs>
+                    <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="30%" stop-color="#cbd5e1"/>
+                        <stop offset="55%" stop-color="#64748b"/>
+                        <stop offset="75%" stop-color="#f8fafc"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                    <linearGradient id="iridGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="50%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#c084fc"/>
+                    </linearGradient>
+                </defs>
+                <!-- Outer D Shape -->
+                <path d="M25 15H68C105 15 128 40 128 75C128 110 105 135 68 135H25V15Z" fill="url(#chromeGrad)"/>
+                <!-- Inner Cutout creating the Vintage Microphone Silhouette -->
+                <rect x="44" y="34" width="32" height="50" rx="16" fill="#030306"/>
+                <!-- Mic U-Stand Cutout -->
+                <path d="M36 66C36 82 47 93 60 93C73 93 84 82 84 66" stroke="#030306" stroke-width="5" stroke-linecap="round"/>
+                <rect x="57" y="93" width="6" height="22" fill="#030306"/>
+                <!-- Curved acoustic wave / silhouette inside D -->
+                <path d="M92 32C112 45 112 105 92 118C99 102 99 48 92 32Z" fill="#030306"/>
+                <!-- Star Flare accent -->
+                <path d="M114 40L116 48L124 50L116 52L114 60L112 52L104 50L112 48L114 40Z" fill="#ffffff" opacity="0.95"/>
+            </svg>
+        </div>
+
+        <!-- Brand Title & Edition -->
+        <div class="w-full max-w-2xl">
+            <h1 class="font-gala text-2xl sm:text-4xl font-semibold tracking-[0.22em] chrome-text uppercase">
+                Daydreamers Awards
+            </h1>
+
+            <div class="flex items-center justify-center gap-3 mt-2 mb-2">
+                <span class="h-[1px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-slate-400"></span>
+                <p class="font-gala text-[10px] sm:text-xs tracking-[0.3em] text-slate-300 uppercase">
+                    Celebrating Passion &amp; Dedication
+                </p>
+                <span class="h-[1px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-slate-400"></span>
+            </div>
+
+            <div class="flex items-center justify-center gap-4 mt-1 mb-8">
+                <span class="h-[1px] w-14 sm:w-24 bg-gradient-to-r from-transparent to-slate-500"></span>
+                <span class="font-gala text-lg sm:text-2xl font-medium tracking-[0.55em] chrome-text pl-[0.55em]">
+                    2027
+                </span>
+                <span class="h-[1px] w-14 sm:w-24 bg-gradient-to-l from-transparent to-slate-500"></span>
+            </div>
+        </div>
+
+        <!-- Main Maintenance Hero Headline -->
+        <div class="w-full max-w-3xl mb-4">
+            <p class="font-gala text-xs sm:text-sm md:text-base tracking-[0.28em] text-slate-200 uppercase mb-2">
+                Under Maintenance for the New Edition
+            </p>
+            <h2 class="font-gala text-4xl sm:text-6xl md:text-7xl font-bold tracking-[0.14em] chrome-title-large uppercase leading-tight">
+                Coming Soon
+            </h2>
+        </div>
+
+        <!-- Glowing Flare Line -->
+        <div class="flare-line w-full max-w-xl my-6"></div>
+
+        <!-- Animated Iridescent Hourglass (SVG) -->
+        <div class="relative my-2 flex flex-col items-center justify-center">
+            <div class="absolute w-48 h-48 rounded-full bg-cyan-500/15 blur-3xl"></div>
+            <svg width="160" height="200" viewBox="0 0 160 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-[0_0_24px_rgba(56,189,248,0.3)]">
+                <defs>
+                    <linearGradient id="glassRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="25%" stop-color="#ffffff"/>
+                        <stop offset="50%" stop-color="#c084fc"/>
+                        <stop offset="75%" stop-color="#f472b6"/>
+                        <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                    <linearGradient id="glassBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="rgba(56,189,248,0.35)"/>
+                        <stop offset="50%" stop-color="rgba(255,255,255,0.08)"/>
+                        <stop offset="100%" stop-color="rgba(192,132,252,0.35)"/>
+                    </linearGradient>
+                    <linearGradient id="sandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#e2e8f0"/>
+                        <stop offset="100%" stop-color="#64748b"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Glowing Pedestal Base -->
+                <ellipse cx="80" cy="182" rx="68" ry="10" fill="rgba(56,189,248,0.12)" stroke="url(#glassRim)" stroke-width="1.5"/>
+                <ellipse cx="80" cy="176" rx="52" ry="7" fill="rgba(15,23,42,0.8)" stroke="rgba(255,255,255,0.5)" stroke-width="1"/>
+
+                <!-- Top & Bottom Metallic Caps -->
+                <rect x="34" y="14" width="92" height="6" rx="3" fill="url(#glassRim)"/>
+                <rect x="34" y="168" width="92" height="6" rx="3" fill="url(#glassRim)"/>
+
+                <!-- Hourglass Outer Glass -->
+                <path d="M40 20C40 62 74 86 74 94C74 102 40 126 40 168H120C120 126 86 102 86 94C86 86 120 62 120 20H40Z"
+                      fill="url(#glassBody)" stroke="url(#glassRim)" stroke-width="2.5"/>
+
+                <!-- Upper Sand -->
+                <path class="sand-top" d="M51 54C56 72 75 84 80 88C85 84 104 72 109 54C96 58 64 58 51 54Z"
+                      fill="url(#sandGrad)" opacity="0.85"/>
+
+                <!-- Falling Sand Stream -->
+                <line class="sand-stream" x1="80" y1="88" x2="80" y2="160" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+                <!-- Lower Sand Pile -->
+                <path class="sand-bottom" d="M47 166C55 152 72 138 80 135C88 138 105 152 113 166H47Z"
+                      fill="url(#sandGrad)" opacity="0.9"/>
+
+                <!-- Specular Glass Highlights -->
+                <path d="M49 28C49 56 64 76 72 86" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M111 160C111 132 96 112 88 102" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Description & Notification Form -->
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 w-full max-w-lg mt-4">
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                We are preparing something extraordinary for the <span class="text-white font-semibold">Daydreamers Awards 2027</span>. Our site is currently undergoing scheduled maintenance as we upgrade the experience for the new edition.
+            </p>
+
+            <form id="notifyForm" class="flex flex-col sm:flex-row gap-3 w-full">
+                <input
+                    type="email"
+                    id="notifyEmail"
+                    required
+                    placeholder="Enter your email for updates"
+                    class="flex-grow px-4 py-3 rounded-xl bg-black/50 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition"
+                >
+                <button
+                    type="submit"
+                    id="notifyBtn"
+                    class="px-6 py-3 rounded-xl font-gala text-xs sm:text-sm font-semibold tracking-wider uppercase text-slate-950 bg-gradient-to-r from-cyan-300 via-white to-purple-300 hover:brightness-110 active:scale-[0.98] transition cursor-pointer whitespace-nowrap shadow-[0_0_20px_rgba(56,189,248,0.35)]"
+                >
+                    Notify Me
+                </button>
+            </form>
+
+            <!-- Inline Feedback Message (No alert()) -->
+            <p id="formMessage" class="mt-3 text-xs sm:text-sm font-medium hidden"></p>
+        </div>
+
+        <!-- Social Links -->
+        <div class="flex items-center justify-center gap-6 mt-8">
+            <a href="https://www.instagram.com/adele_fans540/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+               class="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-slate-300 hover:text-white hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(56,189,248,0.4)] transition">
+                <i class="fab fa-instagram text-lg"></i>
+            </a>
+            <a href="https://www.tiktok.com/@adele_fans542?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok"
+               class="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-slate-300 hover:text-white hover:border-purple-400/60 hover:shadow-[0_0_15px_rgba(192,132,252,0.4)] transition">
+                <i class="fab fa-tiktok text-lg"></i>
+            </a>
+            <a href="https://www.facebook.com/Adele%20Daydreamer" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+               class="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-slate-300 hover:text-white hover:border-pink-400/60 hover:shadow-[0_0_15px_rgba(244,114,182,0.4)] transition">
+                <i class="fab fa-facebook-f text-lg"></i>
+            </a>
+        </div>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="relative z-10 text-center py-6 px-4 border-t border-white/10 text-slate-400 text-xs">
+        <p class="font-gala tracking-widest uppercase text-slate-300 mb-1">
+            &copy; 2027 Daydreamers Awards
+        </p>
+        <p class="max-w-xl mx-auto text-[11px] text-slate-500">
+            A non-profit community project created by fans for Adele's global fandom. Not officially affiliated with Adele, XL Recordings, or Columbia Records.
+        </p>
+    </footer>
+
+    <script>
+        // Generate subtle twinkling background sparkles
+        const sparklesContainer = document.getElementById('sparkles-container');
+        const sparkleCount = 24;
+
+        for (let i = 0; i < sparkleCount; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('sparkle');
+            const size = Math.random() * 2.5 + 1;
+            dot.style.width = `${size}px`;
+            dot.style.height = `${size}px`;
+            dot.style.top = `${Math.random() * 100}vh`;
+            dot.style.left = `${Math.random() * 100}vw`;
+            dot.style.animationDelay = `${Math.random() * 3}s`;
+            dot.style.animationDuration = `${2 + Math.random() * 3}s`;
+            sparklesContainer.appendChild(dot);
+        }
+
+        // Handle Notify Me form submission with Firebase
+        const notifyForm = document.getElementById('notifyForm');
+        const notifyEmail = document.getElementById('notifyEmail');
+        const notifyBtn = document.getElementById('notifyBtn');
+        const formMessage = document.getElementById('formMessage');
+
+        notifyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = notifyEmail.value.trim();
+            if (!email) return;
+
+            notifyBtn.disabled = true;
+            notifyBtn.innerText = 'Saving...';
+            formMessage.classList.add('hidden');
+
+            try {
+                if (typeof window.subscribeEmail === 'function') {
+                    await window.subscribeEmail(email);
+                }
+                formMessage.textContent = "You're on the list! We'll notify you as soon as the 2027 edition launches.";
+                formMessage.className = 'mt-3 text-xs sm:text-sm font-medium text-cyan-300';
+                notifyEmail.value = '';
+            } catch (error) {
+                console.error(error);
+                formMessage.textContent = 'Something went wrong. Please try again in a moment.';
+                formMessage.className = 'mt-3 text-xs sm:text-sm font-medium text-rose-400';
+            } finally {
+                notifyBtn.disabled = false;
+                notifyBtn.innerText = 'Notify Me';
+            }
+        });
+    </script>
+</body>
+</html>
