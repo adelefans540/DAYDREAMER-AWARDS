@@ -1,9 +1,7 @@
-/* Daydreamers Awards - votaciones-mejoras.js (aditivo: no modifica tu votaciones.html)
-   Uso: <script src="votaciones-mejoras.js"></script> justo antes de </body>, DESPUÉS del <script> principal. */
 (() => {
 'use strict';
-const OCULTAR_CONTEOS = true;   // oculta votos mientras no hayas votado en esa categoría (el admin sí los ve)
-const ORDEN_ALEATORIO = true;   // orden distinto por dispositivo mientras la votación está abierta
+const OCULTAR_CONTEOS = true;   
+const ORDEN_ALEATORIO = true;   
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -23,7 +21,6 @@ const T = {
 };
 const MAP = [['Ver Más','See more'], ['Mis votos Daydreamers Awards','My Votes Daydreamers Awards'], ['¡Únete a la votación!','Join the vote!']];
 
-/* ---------- CSS ---------- */
 const css = document.createElement('style');
 css.textContent = `
 .btn-vote:not(:disabled),.btn-modal:not(.cancel):not(.danger),.btn-share-card{color:#1a1508!important}
@@ -39,14 +36,12 @@ css.textContent = `
 .dd-conf{position:fixed;top:-12px;width:8px;height:14px;z-index:3000;animation:ddFall 2.6s ease-in forwards;pointer-events:none}
 @keyframes ddFall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.nominee-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 @media (max-width:768px){#ddChips{top:60px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.nominee-card,.nominee-img{transition:none!important}}`;
 document.head.appendChild(css);
 $('.dashboard-ux').insertAdjacentHTML('afterend', '<div id="ddChips" role="navigation"></div>');
 document.body.insertAdjacentHTML('beforeend', '<div id="ddToast" role="status"></div>');
 
-/* ---------- Tema e idioma persistentes ---------- */
 const oTh = window.toggleTheme, oLg = window.toggleLanguage;
 window.toggleTheme = function () { oTh(); store.set('dd_theme', currentTheme); };
 window.toggleLanguage = function () { oLg(); store.set('dd_lang', currentLang); paint(); };
@@ -55,7 +50,6 @@ window.toggleLanguage = function () { oLg(); store.set('dd_lang', currentLang); 
   const lg = store.get('dd_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
   if (lg !== currentLang) oLg(); }
 
-/* ---------- Login admin real (Firebase Auth) ---------- */
 const AUTH = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 const FS = 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 window.pedirPasswordAdmin = function (accion = 'menu', id = null) {
@@ -77,16 +71,14 @@ window.pedirPasswordAdmin = function (accion = 'menu', id = null) {
   $('#ddGo').onclick = go;
   $('#ddPw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
 };
-window.verificarAdminAwards = () => window.pedirPasswordAdmin(); // anula la contraseña en texto plano
+window.verificarAdminAwards = () => window.pedirPasswordAdmin(); 
 
-/* ---------- Voto: aviso de definitivo + nombre escapado ---------- */
 const oCv = window.confirmarVotoModal;
-window.confirmarVotoModal = function (id, cat, name) {
-  oCv(id, cat, esc(name));
+window.confirmarVotoModal = function (id) {
+  oCv(id);
   if ($('#comentarioVoto')) $('#modalContenido .form-group').insertAdjacentHTML('beforebegin', `<p class="dd-note">${t('final')}</p>`);
 };
 
-/* ---------- Editar nominado: eliminar y ver comentarios ---------- */
 const oEdit = window.mostrarFormularioEditar;
 window.mostrarFormularioEditar = function (id) {
   oEdit(id);
@@ -99,18 +91,16 @@ window.mostrarFormularioEditar = function (id) {
     <div style="max-height:50vh;overflow-y:auto">${(nom.comentarios || []).map(c => `<p style="padding:10px 0;border-bottom:1px solid var(--border-color);font-size:14px">${esc(c)}</p>`).join('') || `<p style="text-align:center;color:var(--text-muted)">${t('nocom')}</p>`}</div>
     <button class="btn-modal cancel" id="ddBk">${t('back')}</button>`);
   $('#ddDel').onclick = async () => {
-    if (!(await window.ddConfirm(t('confirmDel')))) return;
+    if (!confirm(t('confirmDel'))) return;
     try { const { db, appId, doc } = window.fb, m = await import(FS);
       await m.deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_nominees', id)); cerrarModal();
-    } catch { window.ddNotify('Error'); }
+    } catch { alert('Error'); }
   };
 };
-// volver desde comentarios: reabre el formulario del último nominado editado
 const oEd2 = window.mostrarFormularioEditar; let lastEdit = null;
 window.mostrarFormularioEditar = function (id) { lastEdit = id; oEd2(id); };
 document.addEventListener('click', e => { if (e.target.id === 'ddBk' && lastEdit) window.mostrarFormularioEditar(lastEdit); });
 
-/* ---------- Limpieza XSS de las tarjetas (defensa extra; lo ideal es escapar en el origen) ---------- */
 const ATTR_OK = new Set(['class', 'onclick', 'onerror', 'title', 'disabled', 'src', 'alt', 'loading', 'href', 'target', 'rel', 'style', 'data-name', 'data-categoria', 'id']);
 function clean(root) {
   $$('script,iframe,object,embed,link,style,form', root).forEach(n => n.remove());
@@ -118,7 +108,7 @@ function clean(root) {
     [...n.attributes].forEach(a => {
       const nm = a.name.toLowerCase(), v = a.value; let bad = false;
       if (nm.startsWith('on')) {
-        bad = !((nm === 'onclick' && n.matches('.btn-vote') && /^confirmarVotoModal\('[^'\\]*', '[^'\\]*', '(?:[^'\\]|\\')*'\)$/.test(v)) ||
+        bad = !((nm === 'onclick' && n.matches('.btn-vote') && /^confirmarVotoModal\('[^'\\]*'\)$/.test(v)) ||
                 (nm === 'onclick' && n.matches('.btn-edit-nominee') && /^editarNominado\('[^'\\"]*'\)$/.test(v)) ||
                 (nm === 'onerror' && n.matches('img.nominee-img') && /^this\.src='https:\/\/placehold\.co\/[^']*'$/.test(v)));
       } else if (!ATTR_OK.has(nm) && !nm.startsWith('aria-')) bad = true;
@@ -129,7 +119,6 @@ function clean(root) {
   });
 }
 
-/* ---------- Renderizado: chips, orden, ganadores, textos, celebración ---------- */
 function chips() {
   const bar = $('#ddChips'), secs = $$('.category-section');
   bar.setAttribute('aria-label', t('cats'));
@@ -179,7 +168,6 @@ function refresh() {
   mo.disconnect();
   try {
     clean(cont); chips(); shuffle(); winners(); trNodes(cont); trNodes($('#shareCardRender'));
-    $$('.nominee-name', cont).forEach(n => { n.title = n.textContent.trim(); });
     document.body.classList.toggle('dd-hide', OCULTAR_CONTEOS && !esAdmin);
     const done = totalCategoriasGlobal > 0 && categoriasVotadasGlobal === totalCategoriasGlobal && !configGlobal.votacionesCerradas;
     if (prevDone === false && done) { say(t('done')); confetti(); }
@@ -193,7 +181,6 @@ function paint() {
   refresh();
 }
 
-/* ---------- Compartir tarjeta de votante ---------- */
 new MutationObserver(() => {
   const a = $('#modalContenido a[download]');
   if (!a || $('#ddShare') || !navigator.share) return;
@@ -204,7 +191,6 @@ new MutationObserver(() => {
   };
 }).observe($('#modalContenido'), { childList: true });
 
-/* ---------- Accesibilidad: modales, foco y teclado ---------- */
 const mod = $('#modalOverlay'); let lastFocus = null;
 mod.setAttribute('role', 'dialog'); mod.setAttribute('aria-modal', 'true');
 const oOpen = window.abrirModalHTML, oClose = window.cerrarModal;
