@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daydreamers Awards 2027 | Maintenance</title>
+    <meta name="description" content="Estamos preparando la edición 2027 de los Daydreamers Awards. Suscríbete para recibir novedades.">
+    <link rel="canonical" href="https://adelefans540.github.io/DAYDREAMER-AWARDS/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daydreamers Awards 2027">
+    <meta property="og:title" content="Daydreamers Awards 2027 · Muy pronto">
+    <meta property="og:description" content="Estamos preparando la edición 2027 de los Daydreamers Awards. Suscríbete para recibir novedades.">
+    <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/logotipo.jpeg">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Daydreamers Awards 2027 · Muy pronto">
+    <meta name="twitter:description" content="Estamos preparando la edición 2027 de los Daydreamers Awards. Suscríbete para recibir novedades.">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/logotipo.jpeg">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,7 +31,6 @@
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -33,12 +45,6 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        // App Check (reCAPTCHA v3): confirma que las peticiones vienen de este sitio.
-        // Modo observación: todavía no bloquea a nadie; se activa la aplicación obligatoria desde la consola.
-        initializeAppCheck(app, {
-            provider: new ReCaptchaV3Provider('6LdTnEsuAAAAAOrxElkbtuj_I3-RhgT1JE3ka2YF'),
-            isTokenAutoRefreshEnabled: true
-        });
         const auth = getAuth(app);
         const db = getFirestore(app);
         const appId = 'adele-fans-app';
@@ -57,7 +63,9 @@
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers', id), {
                 email: email,
                 fechaRegistro: new Date().toISOString(),
-                source: source
+                source: source,
+                consentimiento: true,
+                versionConsentimiento: 'v1-2026'
             });
         };
     </script>
@@ -460,6 +468,11 @@
                 </button>
             </form>
 
+            <label class="flex items-start gap-2 text-left text-xs mt-4" style="color: var(--text-muted);">
+                <input type="checkbox" id="notifyConsent" class="mt-1 flex-none">
+                <span data-i18n="consent_txt"></span>
+            </label>
+
             <p id="formMessage" role="status" aria-live="polite" class="mt-3 text-xs sm:text-sm font-medium hidden"></p>
         </div>
 
@@ -508,6 +521,8 @@
                 notify_btn: 'Notify Me',
                 saving_btn: 'Saving...',
                 invalid_msg: 'Please enter a valid email address.',
+                consent_txt: `I agree to receive emails from Daydreamers Awards about the 2027 edition (voting, news and announcements). I can unsubscribe at any time through the community's official channels. See the <a href="index.html" style="text-decoration:underline;color:var(--accent-color);">Privacy Policy</a>.`,
+                consent_err: 'Please accept the email consent to subscribe.',
                 success_msg: "You're on the list! We'll notify you as soon as the 2027 edition launches.",
                 already_msg: 'This email is already registered for launch updates.',
                 error_msg: 'Something went wrong. Please try again in a moment.',
@@ -523,6 +538,8 @@
                 notify_btn: 'Avisarme',
                 saving_btn: 'Guardando...',
                 invalid_msg: 'Ingresa un correo electrónico válido.',
+                consent_txt: `Acepto recibir correos de Daydreamers Awards sobre la edición 2027 (votaciones, novedades y anuncios). Puedo pedir mi baja en cualquier momento a través de los canales oficiales de la comunidad. Consulta la <a href="index.html" style="text-decoration:underline;color:var(--accent-color);">Política de Privacidad</a>.`,
+                consent_err: 'Debes aceptar recibir correos para suscribirte.',
                 success_msg: '¡Ya estás en la lista! Te avisaremos en cuanto lance la edición 2027.',
                 already_msg: 'Este correo ya fue registrado para recibir avisos.',
                 error_msg: 'Ocurrió un error. Inténtalo de nuevo en un momento.',
@@ -541,6 +558,7 @@
         const notifyEmail = document.getElementById('notifyEmail');
         const notifyBtn = document.getElementById('notifyBtn');
         const formMessage = document.getElementById('formMessage');
+        const consentBox = document.getElementById('notifyConsent');
 
         let currentLang = 'en';
         let currentTheme = 'dark';
@@ -617,6 +635,7 @@
             e.preventDefault();
             const dict = i18nMaint[currentLang];
             const email = notifyEmail.value.trim().toLowerCase();
+            if (!consentBox.checked) { showMsg(dict.consent_err, 'amber'); return; }
 
             if (!EMAIL_RE.test(email) || email.length > 254) {
                 showMsg(dict.invalid_msg, 'amber');
