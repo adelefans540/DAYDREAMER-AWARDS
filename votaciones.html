@@ -1,14 +1,29 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DAYDREAMERS AWARDS - Votaciones</title>
+    <link rel="icon" type="image/jpeg" href="logotipo-2.jpeg">
+    <title>DAYDREAMERS AWARDS 2027 - Votaciones</title>
+    <meta name="description" content="Vota por tus creadores, comunidades y momentos favoritos. Proyecto comunitario sin fines de lucro.">
+    <link rel="canonical" href="https://adelefans540.github.io/DAYDREAMER-AWARDS/votaciones.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daydreamers Awards 2027">
+    <meta property="og:title" content="Votaciones · Daydreamers Awards 2027">
+    <meta property="og:description" content="Vota por tus creadores, comunidades y momentos favoritos. Proyecto comunitario sin fines de lucro.">
+    <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/votaciones.html">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Votaciones · Daydreamers Awards 2027">
+    <meta name="twitter:description" content="Vota por tus creadores, comunidades y momentos favoritos. Proyecto comunitario sin fines de lucro.">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Se agregan fuentes clásicas: Playfair Display para títulos, Poppins para interfaz -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -16,10 +31,9 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
-            getFirestore, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc 
+            getFirestore, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc, getDoc 
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuración de Firebase (Intacta)
         const firebaseConfig = {
             apiKey: "AIzaSyAAW-bBHn7MXXJNsVW0EAiH5kf69C9DAeg",
             authDomain: "app-de-proyectos-3279c.firebaseapp.com",
@@ -35,280 +49,398 @@
         const db = getFirestore(app);
         const appId = 'adele-fans-app';
 
+        // Clave de ImgBB: NO está en el código. Vive en Firestore, en un documento que solo
+        // puede leer una cuenta de administrador (ver reglas: awards_private).
+        let imgbbKeyCache = null;
+        window.getImgbbKey = async function () {
+            if (imgbbKeyCache) return imgbbKeyCache;
+            const snap = await getDoc(doc(db, 'artifacts', 'adele-fans-app', 'public', 'data', 'awards_private', 'imgbb'));
+            const key = snap.exists() ? snap.data().key : null;
+            if (!key) throw new Error('Clave de ImgBB no configurada');
+            return (imgbbKeyCache = key);
+        };
+
         window.fb = { db, appId, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc };
 
-        // Autenticación Anónima
         window.currentUserUid = null;
+        let awardsIniciado = false;
         signInAnonymously(auth).catch((error) => console.error("Error Auth Firebase:", error));
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 window.currentUserUid = user.uid;
-                initAwardsLogic();
+                if (!awardsIniciado) { awardsIniciado = true; initAwardsLogic(); }
             }
         });
     </script>
 
     <style>
-        /* === VARIABLES Y TEMAS (Diseño Clásico y Elegante) === */
+      
         :root {
-            --light-bg: #FAFAFA; /* Fondo marfil/limpio clásico */
-            --text-main: #222222;
-            --text-muted: #666666;
-            --gold: #C5A059; /* Tono dorado elegante y sobrio */
-            --gold-hover: #AF8C48;
-            --gold-light: rgba(197, 160, 89, 0.1);
-            --card-bg: #FFFFFF;
-            --border-color: #EAEAEA;
-            --font-ui: 'Poppins', sans-serif;
-            --font-classic: 'Playfair Display', serif; /* Fuente serif para dar toque editorial */
-            --shadow-classic: 0 4px 12px rgba(0, 0, 0, 0.03);
-            --input-bg: #FFFFFF;
-            --radius-classic: 4px; /* Bordes más rectos, estilo revista */
+            --accent-iridescent: linear-gradient(120deg, #ffffff 0%, #7dd3fc 25%, #e879f9 50%, #fbbf24 75%, #ffffff 100%);
+            --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
+            --accent-color: #7dd3fc;
+            --accent-secondary: #e879f9;
+
+            --bg-main: #f4f6f9;
+            --bg-section-alt: rgba(233, 237, 243, 0.72);
+            --text-main: #111318;
+            --text-muted: #374151;
+            --card-bg: rgba(255, 255, 255, 0.84);
+            --nav-bg: rgba(244, 246, 249, 0.94);
+            --border-color: rgba(100, 116, 139, 0.35);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --blend-black-bg: multiply;
+            --bg-layer-opacity: 0.22;
+            --radius-classic: 8px;
         }
 
         [data-theme="dark"] {
-            --light-bg: #121212;
-            --text-main: #F0F0F0;
-            --text-muted: #A0A0A0;
-            --gold: #D4AF37; 
-            --gold-hover: #C5A059;
-            --gold-light: rgba(212, 175, 55, 0.1);
-            --card-bg: #1A1A1A;
-            --border-color: #333333;
-            --shadow-classic: 0 4px 15px rgba(0, 0, 0, 0.2);
-            --input-bg: #222222;
+            --bg-main: #050507;
+            --bg-section-alt: rgba(10, 12, 16, 0.78);
+            --text-main: #f3f4f6;
+            --text-muted: #cbd5e1;
+            --card-bg: rgba(14, 17, 23, 0.78);
+            --nav-bg: rgba(5, 5, 7, 0.92);
+            --border-color: rgba(226, 232, 240, 0.24);
+            --input-bg: rgba(8, 10, 14, 0.88);
+            --blend-black-bg: screen;
+            --bg-layer-opacity: 0.48;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
-            background-color: var(--light-bg);
+            background-color: var(--bg-main);
             color: var(--text-main); 
             min-height: 100vh; 
             overflow-x: hidden;
-            font-family: var(--font-ui);
+            font-family: 'Inter', Arial, sans-serif;
             line-height: 1.6;
+            position: relative;
+            transition: background-color 0.35s ease, color 0.35s ease;
         }
 
-        h1, h2, h3, h4, h5, h6 { font-family: var(--font-classic); font-weight: 600; }
+        
+        #single-page-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('fondo.207-1.jpeg');
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            mix-blend-mode: var(--blend-black-bg);
+            opacity: var(--bg-layer-opacity);
+            pointer-events: none;
+            z-index: 0;
+            transition: background-image 0.55s ease, opacity 0.4s ease;
+        }
 
-        /* === NAVEGACIÓN === */
+        nav, header, .dashboard-ux, main, .btn-share-card {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cinzel', 'Playfair Display', serif;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+        }
+
+       
         nav {
-            position: fixed; top: 0; width: 100%; height: 70px; display: flex; justify-content: space-between; align-items: center;
-            padding: 0 5%; z-index: 1000; background: var(--card-bg); 
-            border-bottom: 1px solid var(--border-color); 
+            position: fixed; top: 0; width: 100%; height: 74px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5%; z-index: 1000;
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
         }
-        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .perfil-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
-        .logo-text { font-size: 18px; font-family: var(--font-classic); font-weight: 700; letter-spacing: 2px; color: var(--text-main); text-transform: uppercase; }
+        .logo-container {
+            display: flex; align-items: center; gap: 12px; text-decoration: none;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .logo-container:hover {
+            transform: scale(1.03);
+            filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.35));
+        }
+        .nav-logo-img {
+            height: 46px;
+            width: auto;
+            max-width: 190px;
+            object-fit: contain;
+            display: block;
+            mix-blend-mode: var(--blend-black-bg);
+        }
 
-        .nav-controls { display: flex; align-items: center; gap: 15px; }
+        .nav-controls { display: flex; align-items: center; gap: 10px; }
         .icon-btn { 
-            background: transparent; border: 1px solid var(--border-color); color: var(--text-main); 
-            width: 34px; height: 34px; border-radius: var(--radius-classic); display: flex; justify-content: center; align-items: center;
-            cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.3s;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-main); 
+            min-width: 36px; height: 36px; padding: 0 10px; border-radius: 5px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
-        .return-link { color: var(--text-main); text-decoration: none; font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 6px; letter-spacing: 1px; text-transform: uppercase; }
-        .return-link:hover { color: var(--gold); }
+        .icon-btn:hover {
+            background: var(--text-main); color: var(--bg-main); border-color: var(--text-main);
+            transform: translateY(-2px);
+        }
+        .return-link {
+            color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 12.5px;
+            display: flex; align-items: center; gap: 6px; letter-spacing: 1px; text-transform: uppercase;
+            padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 5px;
+            background: rgba(255, 255, 255, 0.04); transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .return-link:hover {
+            background: var(--accent-iridescent); color: #050507; border-color: transparent;
+            transform: translateY(-2px);
+        }
 
-        /* === HEADER DE PREMIOS === */
-        .awards-header { margin-top: 100px; text-align: center; padding: 0 20px; }
+        
+        .awards-header { margin-top: 105px; text-align: center; padding: 0 20px; }
         .banner-wrapper { 
-            width: 100%; max-width: 900px; margin: 0 auto 20px; border-radius: var(--radius-classic); 
+            width: 100%; max-width: 920px; margin: 0 auto 22px; border-radius: 10px; 
             overflow: hidden; border: 1px solid var(--border-color);
             background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
         }
-        .awards-banner { width: 100%; height: auto; display: block; object-fit: contain; }
-        .awards-subtitle { font-size: 15px; color: var(--text-muted); margin-top: 15px; max-width: 700px; margin-left: auto; margin-right: auto; font-weight: 400; font-family: var(--font-classic); font-style: italic; }
-        .opening-notice { font-size: 14px; font-weight: 500; color: #d9534f; margin-top: 15px; display: none; padding: 12px 20px; border: 1px solid #d9534f; border-radius: var(--radius-classic); max-width: max-content; margin-inline: auto; text-transform: uppercase; letter-spacing: 1px; }
+        .banner-wrapper:hover {
+            transform: translateY(-4px);
+            border-color: rgba(125, 211, 252, 0.55);
+        }
+        .awards-banner { width: 100%; height: auto; display: block; object-fit: cover; }
+        .awards-subtitle {
+            font-size: 16px; color: var(--text-muted); margin-top: 14px; max-width: 720px;
+            margin-left: auto; margin-right: auto; font-weight: 400; font-family: 'Playfair Display', serif; font-style: italic;
+        }
+        .opening-notice {
+            font-size: 13px; font-weight: 600; color: #ff6b6b; margin-top: 16px; display: none;
+            padding: 10px 20px; border: 1px solid rgba(255, 107, 107, 0.6); border-radius: 6px;
+            background: rgba(255, 107, 107, 0.08); max-width: max-content; margin-inline: auto;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
 
-        /* === DASHBOARD DE UX (Estilo Panel de Control) === */
+       
         .dashboard-ux {
-            max-width: 1100px; width: 90%; margin: 40px auto 30px; padding: 25px; background: var(--card-bg);
-            border-radius: var(--radius-classic); border: 1px solid var(--border-color); 
-            box-shadow: var(--shadow-classic); display: flex; flex-direction: column; gap: 20px;
+            max-width: 1120px; width: 92%; margin: 36px auto 30px; padding: 26px;
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 10px; border: 1px solid var(--border-color); 
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            display: flex; flex-direction: column; gap: 20px;
         }
         .dashboard-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
         
-        .countdown-timer { font-size: 15px; font-weight: 500; color: var(--gold); display: flex; align-items: center; gap: 8px; border: 1px solid var(--gold); padding: 8px 16px; border-radius: var(--radius-classic); background: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; }
+        .countdown-timer {
+            font-size: 13.5px; font-weight: 600; color: var(--accent-color);
+            display: flex; align-items: center; gap: 8px;
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            padding: 10px 18px; border-radius: 6px;
+            background: rgba(125, 211, 252, 0.08);
+            text-transform: uppercase; letter-spacing: 1.2px;
+        }
         
-        .progress-container { flex-grow: 1; max-width: 500px; width: 100%; }
+        .progress-container { flex-grow: 1; max-width: 520px; width: 100%; }
         .progress-text { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-        .progress-bar-bg { width: 100%; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent-iridescent); width: 0%; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
         
         .search-filters { display: flex; gap: 15px; width: 100%; }
         .search-input, .filter-select {
-            padding: 12px 18px; border-radius: var(--radius-classic); border: 1px solid var(--border-color); outline: none;
-            background: var(--input-bg); color: var(--text-main); flex-grow: 1; font-size: 14px; font-family: var(--font-ui);
+            padding: 12px 18px; border-radius: 6px; border: 1px solid var(--border-color); outline: none;
+            background: var(--input-bg); color: var(--text-main); flex-grow: 1; font-size: 14px; font-family: 'Inter', sans-serif;
+            transition: border-color 0.28s ease, box-shadow 0.28s ease;
         }
-        .search-input:focus, .filter-select:focus { border-color: var(--gold); }
-        .filter-select { flex-grow: 0; min-width: 220px; cursor: pointer; }
+        .search-input:focus, .filter-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 12px rgba(125, 211, 252, 0.22);
+        }
+        .filter-select { flex-grow: 0; min-width: 230px; cursor: pointer; }
 
-        /* === CONTENEDOR DE CATEGORÍAS (Diseño Editorial) === */
-        .categories-container { max-width: 1100px; width: 95%; margin: 20px auto 100px; padding: 0; display: flex; flex-direction: column; gap: 60px; }
-        .category-section { background: transparent; padding: 0; border: none; box-shadow: none; }
+      
+        .categories-container { max-width: 1120px; width: 92%; margin: 25px auto 90px; display: flex; flex-direction: column; gap: 55px; }
         
         .category-title { 
-            font-size: 28px; color: var(--text-main); margin-bottom: 25px; 
-            border-bottom: 2px solid var(--border-color); padding-bottom: 10px; 
-            font-weight: 700; letter-spacing: 1px; position: relative;
+            font-size: clamp(1.5rem, 3vw, 2rem); color: var(--text-main); margin-bottom: 24px; 
+            border-bottom: 1px solid var(--border-color); padding-bottom: 10px; 
+            font-weight: 600; letter-spacing: 1.5px; position: relative;
         }
         .category-title::after {
-            content: ''; position: absolute; left: 0; bottom: -2px; width: 60px; height: 2px; background: var(--gold);
+            content: ''; position: absolute; left: 0; bottom: -1px; width: 85px; height: 2px;
+            background: var(--accent-iridescent);
         }
 
-        /* === GRILLA DE NOMINADOS === */
-        .nominees-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; }
+        .nominees-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px; }
+        
         .nominee-card {
-            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-classic);
-            overflow: hidden; text-align: left; transition: all 0.3s ease; position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden; text-align: left;
+            position: relative;
             display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.38s ease,
+                        box-shadow 0.38s ease;
         }
-        .nominee-card:hover { border-color: var(--gold); box-shadow: var(--shadow-classic); transform: translateY(-3px); }
-        .nominee-img-wrapper { width: 100%; aspect-ratio: 4/3; overflow: hidden; background: var(--border-color); border-bottom: 1px solid var(--border-color); }
-        .nominee-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-        .nominee-card:hover .nominee-img { transform: scale(1.05); }
+        .nominee-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -120%; width: 80%; height: 100%;
+            background: linear-gradient(105deg, transparent 0%, rgba(125, 211, 252, 0.12) 45%, rgba(232, 121, 249, 0.14) 55%, transparent 100%);
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none; z-index: 2;
+        }
+        .nominee-card:hover {
+            transform: translateY(-7px) scale(1.015);
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(125, 211, 252, 0.18);
+        }
+        .nominee-card:hover::before { left: 140%; }
+
+        .nominee-img-wrapper { width: 100%; aspect-ratio: 4/3; overflow: hidden; background: #0c0e13; border-bottom: 1px solid var(--border-color); }
+        .nominee-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+        .nominee-card:hover .nominee-img { transform: scale(1.06); }
         
-        .nominee-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; gap: 15px; }
-        .nominee-header { margin-bottom: 10px; }
-        .nominee-name { font-size: 18px; font-weight: 600; color: var(--text-main); font-family: var(--font-classic); line-height: 1.3; margin-bottom: 5px; }
-        .nominee-followers { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
-        .nominee-link { font-size: 12px; color: var(--gold); text-decoration: none; font-weight: 600; display: inline-block; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .nominee-link:hover { text-decoration: underline; color: var(--gold-hover); }
+        .nominee-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; gap: 14px; }
+        .nominee-name { font-size: 18px; font-weight: 600; color: var(--text-main); line-height: 1.3; margin-bottom: 4px; }
+        .nominee-followers { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; }
+        .nominee-link {
+            font-size: 12px; color: var(--accent-color); text-decoration: none; font-weight: 600;
+            display: inline-block; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.6px;
+            transition: color 0.25s ease;
+        }
+        .nominee-link:hover { color: var(--accent-secondary); text-decoration: underline; }
         
-        .nominee-votes { font-size: 13px; color: var(--gold); font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px; }
+        .nominee-votes {
+            font-size: 13px; color: var(--accent-color); font-weight: 600; margin-bottom: 8px;
+            text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px;
+        }
         
         .btn-vote {
-            background: var(--gold); color: #fff; border: 1px solid var(--gold); padding: 10px 15px; width: 100%;
-            border-radius: var(--radius-classic); font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.06); color: var(--text-main);
+            border: 1px solid var(--border-color); padding: 11px 16px; width: 100%;
+            border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); text-transform: uppercase; letter-spacing: 1.2px;
         }
-        .btn-vote:hover:not(:disabled) { background: var(--gold-hover); border-color: var(--gold-hover); }
-        .btn-vote:disabled { background: var(--input-bg); color: var(--text-muted); cursor: not-allowed; border: 1px solid var(--border-color); opacity: 0.7; }
+        .btn-vote:hover:not(:disabled) {
+            background: var(--accent-iridescent); color: #050507; border-color: transparent;
+            transform: translateY(-2px); box-shadow: 0 8px 20px rgba(125, 211, 252, 0.28);
+        }
+        .btn-vote:disabled {
+            background: rgba(255, 255, 255, 0.03); color: var(--text-muted);
+            cursor: not-allowed; border: 1px solid var(--border-color); opacity: 0.6;
+        }
 
         .btn-edit-nominee {
-            position: absolute; top: 12px; right: 12px; background: var(--card-bg);
-            border: 1px solid var(--border-color); color: var(--text-main); width: 32px; height: 32px;
-            border-radius: var(--radius-classic); display: flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: 0.3s; z-index: 10;
+            position: absolute; top: 12px; right: 12px; background: var(--nav-bg);
+            border: 1px solid var(--border-color); color: var(--text-main); width: 34px; height: 34px;
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.28s; z-index: 10; backdrop-filter: blur(8px);
         }
-        .btn-edit-nominee:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+        .btn-edit-nominee:hover { background: var(--accent-color); color: #050507; border-color: var(--accent-color); }
 
-        /* === BARRAS DE PORCENTAJE === */
-        .result-bar-container { width: 100%; margin-top: 10px; text-align: left; }
-        .result-bar-bg { width: 100%; height: 6px; background: var(--border-color); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
-        .result-bar-fill { height: 100%; background: var(--gold); width: 0%; transition: width 1s ease-in-out; }
+        .result-bar-container { width: 100%; margin-top: 8px; text-align: left; }
+        .result-bar-bg { width: 100%; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+        .result-bar-fill { height: 100%; background: var(--accent-iridescent); width: 0%; transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
         .result-text { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: flex; justify-content: space-between; margin-bottom: 4px; }
 
-        /* === SHARE CARD BOTÓN === */
         .btn-share-card {
-            display: block; width: fit-content; margin: 0 auto 50px; padding: 14px 35px;
-            background: var(--gold); color: white; border: none;
-            border-radius: var(--radius-classic); font-size: 14px; font-weight: 600; cursor: pointer; 
-            transition: all 0.3s ease; letter-spacing: 1px; text-transform: uppercase;
+            display: block; width: fit-content; margin: 0 auto 60px; padding: 14px 36px;
+            background: var(--accent-iridescent); color: #050507; border: none;
+            border-radius: 6px; font-size: 13.5px; font-weight: 700; cursor: pointer; 
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1); letter-spacing: 1.2px; text-transform: uppercase;
+            box-shadow: 0 10px 26px rgba(125, 211, 252, 0.25);
         }
-        .btn-share-card:hover { background: var(--gold-hover); transform: translateY(-2px); }
+        .btn-share-card:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 32px rgba(232, 121, 249, 0.3); }
 
         #shareCardRender {
-            background: var(--card-bg); color: var(--text-main); padding: 40px; border-radius: 0;
-            width: 420px; text-align: center; border: 10px solid var(--light-bg); outline: 1px solid var(--gold); position: absolute; left: -9999px; top: 0; font-family: var(--font-ui);
+            background: #0d1016; color: #f3f4f6; padding: 40px; border-radius: 0;
+            width: 420px; text-align: center; border: 10px solid #050507; outline: 1px solid #7dd3fc;
+            position: absolute; left: -9999px; top: 0; font-family: 'Inter', sans-serif;
         }
-        #shareCardRender h2 { margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; font-size: 20px; font-family: var(--font-classic); color: var(--gold); border-bottom: 1px solid var(--border-color); padding-bottom: 15px;}
-        .share-item { padding: 12px 0; border-bottom: 1px solid var(--border-color); text-align: left; }
-        .share-item span { display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-        .share-item strong { font-size: 15px; font-family: var(--font-classic); color: var(--text-main); }
+        #shareCardRender h2 {
+            margin-bottom: 26px; text-transform: uppercase; letter-spacing: 2px; font-size: 19px;
+            font-family: 'Cinzel', serif; color: #7dd3fc; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 14px;
+        }
+        .share-item { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.12); text-align: left; }
+        .share-item span { display: block; font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .share-item strong { font-size: 15px; font-family: 'Cinzel', serif; color: #f8fafc; }
 
-        /* === MODAL ADMIN Y GENERAL === */
         .admin-btn {
-            position: fixed; bottom: 30px; left: 30px; width: 50px; height: 50px;
+            position: fixed; bottom: 28px; left: 28px; width: 46px; height: 46px;
             background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color);
-            border-radius: var(--radius-classic); display: flex; justify-content: center; align-items: center; font-size: 18px;
-            cursor: pointer; z-index: 1500; transition: 0.3s; box-shadow: var(--shadow-classic);
+            border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 17px;
+            cursor: pointer; z-index: 1500; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
-        .admin-btn:hover { border-color: var(--gold); color: var(--gold); }
+        .admin-btn:hover { background: var(--text-main); color: var(--bg-main); transform: translateY(-3px) scale(1.06); }
 
         .custom-modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.75); display: none;
+            background: rgba(5, 5, 7, 0.85); backdrop-filter: blur(6px); display: none;
             justify-content: center; align-items: center; z-index: 2500; padding: 20px;
         }
         .custom-modal {
-            background: var(--card-bg); padding: 40px; border-radius: var(--radius-classic); border: 1px solid var(--border-color);
-            max-width: 500px; width: 100%; box-shadow: 0 10px 40px rgba(0,0,0,0.2); color: var(--text-main);
+            background: var(--card-bg); backdrop-filter: blur(14px);
+            padding: 36px; border-radius: 10px; border: 1px solid var(--border-color);
+            max-width: 500px; width: 100%; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55); color: var(--text-main);
             max-height: 90vh; overflow-y: auto; position: relative;
         }
-        .modal-title { color: var(--gold); font-size: 22px; margin-bottom: 25px; text-align: center; font-family: var(--font-classic); letter-spacing: 1px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
-        
-        .form-group { margin-bottom: 20px; text-align: left; }
-        .form-group label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
-        .form-group input, .form-group textarea {
-            width: 100%; padding: 12px 15px; border-radius: var(--radius-classic); background: var(--input-bg);
-            border: 1px solid var(--border-color); color: var(--text-main); outline: none; font-size: 14px; transition: 0.3s; font-family: var(--font-ui);
+        .modal-title {
+            color: var(--accent-color); font-size: 21px; margin-bottom: 22px; text-align: center;
+            font-family: 'Cinzel', serif; letter-spacing: 1px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;
         }
-        .form-group input:focus, .form-group textarea:focus { border-color: var(--gold); }
+        
+        .form-group { margin-bottom: 18px; text-align: left; }
+        .form-group label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 7px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 12px 14px; border-radius: 6px; background: var(--input-bg);
+            border: 1px solid var(--border-color); color: var(--text-main); outline: none; font-size: 14px; transition: 0.25s; font-family: 'Inter', sans-serif;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--accent-color); }
         .form-group textarea { resize: none; height: 90px; }
         input[type="file"] { padding: 10px; background: var(--input-bg); width: 100%; border: 1px dashed var(--border-color); cursor: pointer; }
         
         .btn-modal {
-            background: var(--gold); color: #fff; border: 1px solid var(--gold); padding: 12px;
-            font-size: 13px; font-weight: 600; border-radius: var(--radius-classic); cursor: pointer; transition: 0.3s; width: 100%; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px;
+            background: var(--text-main); color: var(--bg-main); border: 1px solid var(--text-main); padding: 12px;
+            font-size: 12.5px; font-weight: 700; border-radius: 6px; cursor: pointer; transition: 0.25s;
+            width: 100%; margin-top: 10px; text-transform: uppercase; letter-spacing: 1.2px;
         }
         .btn-modal.cancel { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
-        .btn-modal.danger { background: #d9534f; border-color: #d9534f; color: white; }
-        .btn-modal:hover { opacity: 0.9; }
-        .btn-modal.cancel:hover { border-color: var(--text-main); }
+        .btn-modal.danger { background: #dc2626; border-color: #dc2626; color: white; }
+        .btn-modal:hover { opacity: 0.92; transform: translateY(-2px); }
 
-        .admin-spinner { display: none; text-align: center; margin-top: 15px; color: var(--gold); font-weight: 500; font-size: 14px; }
+        .admin-spinner { display: none; text-align: center; margin-top: 15px; color: var(--accent-color); font-weight: 600; font-size: 14px; }
 
-        /* === ANIMACIÓN GENERATOR DE TARJETA (USER PROVIDED - Adaptada) === */
         .loader-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 80px;
-            width: auto;
-            margin: 1.5rem auto;
-            font-family: var(--font-classic);
-            font-size: 1.4em;
-            font-weight: 600;
-            user-select: none;
-            color: var(--gold);
-            letter-spacing: 2px;
-            text-transform: uppercase;
+            position: relative; display: flex; align-items: center; justify-content: center;
+            height: 80px; width: auto; margin: 1.5rem auto;
+            font-family: 'Cinzel', serif; font-size: 1.35em; font-weight: 600;
+            user-select: none; color: var(--accent-color); letter-spacing: 2px; text-transform: uppercase;
         }
-
         .loader {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            z-index: 1;
-            background-color: transparent;
-            mask: repeating-linear-gradient( 90deg, transparent 0, transparent 6px, black 7px, black 8px );
-            -webkit-mask: repeating-linear-gradient( 90deg, transparent 0, transparent 6px, black 7px, black 8px );
+            position: absolute; top: 0; left: 0; height: 100%; width: 100%; z-index: 1; background-color: transparent;
+            mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, black 7px, black 8px);
+            -webkit-mask: repeating-linear-gradient(90deg, transparent 0, transparent 6px, black 7px, black 8px);
         }
-
         .loader::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: radial-gradient(circle at 50% 50%, var(--gold) 0%, transparent 50%),
-                              radial-gradient(circle at 45% 45%, var(--gold-hover) 0%, transparent 45%),
-                              radial-gradient(circle at 55% 55%, var(--border-color) 0%, transparent 45%),
-                              radial-gradient(circle at 45% 55%, var(--gold) 0%, transparent 45%),
-                              radial-gradient(circle at 55% 45%, var(--gold-hover) 0%, transparent 45%);
-            mask: radial-gradient( circle at 50% 50%, transparent 0%, transparent 10%, black 25% );
-            -webkit-mask: radial-gradient( circle at 50% 50%, transparent 0%, transparent 10%, black 25% );
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at 50% 50%, #7dd3fc 0%, transparent 50%),
+                              radial-gradient(circle at 45% 45%, #e879f9 0%, transparent 45%),
+                              radial-gradient(circle at 55% 55%, #ffffff 0%, transparent 45%);
+            mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
+            -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0%, transparent 10%, black 25%);
             animation: transform-animation 2s infinite alternate, opacity-animation 4s infinite;
             animation-timing-function: cubic-bezier(0.6, 0.8, 0.5, 1);
         }
-
         @keyframes transform-animation { 0% { transform: translate(-55%); } 100% { transform: translate(55%); } }
         @keyframes opacity-animation { 0%, 100% { opacity: 0; } 15% { opacity: 1; } 65% { opacity: 0; } }
 
@@ -323,61 +455,47 @@
         .loader-letter:nth-child(8) { animation-delay: 0.837s; }
         .loader-letter:nth-child(9) { animation-delay: 0.942s; }
         .loader-letter:nth-child(10) { animation-delay: 1.047s; }
+        @keyframes loader-letter-anim { 0% { opacity: 0; } 5% { opacity: 1; transform: translateY(-2px); } 20% { opacity: 0.3; } 100% { opacity: 0; } }
 
-        @keyframes loader-letter-anim {
-            0% { opacity: 0; }
-            5% { opacity: 1; transform: translateY(-2px); }
-            20% { opacity: 0.3; }
-            100% { opacity: 0; }
-        }
-
-        /* ==========================================
-           DISEÑO RESPONSIVE
-        ========================================== */
         @media (max-width: 768px) {
-            nav { padding: 0 15px; height: 60px; }
-            .logo-text { font-size: 15px; }
-            .perfil-img { width: 32px; height: 32px; }
-            .awards-header { margin-top: 80px; padding: 0 15px; }
-            
+            nav { padding: 0 15px; height: 64px; }
+            .nav-logo-img { height: 38px; }
+            .awards-header { margin-top: 84px; padding: 0 15px; }
             .dashboard-ux { width: 95%; margin: 20px auto; padding: 20px 15px; }
             .dashboard-top { flex-direction: column; align-items: stretch; gap: 15px; }
             .countdown-timer { justify-content: center; }
             .search-filters { flex-direction: column; gap: 10px; }
             .filter-select { min-width: 100%; }
-            
             .category-title { font-size: 22px; }
             .nominees-grid { gap: 20px; }
-            
             .custom-modal { padding: 25px 20px; width: 95%; }
-            .admin-btn { bottom: 20px; left: 20px; width: 45px; height: 45px; font-size: 16px; }
+            .admin-btn { bottom: 20px; left: 20px; width: 44px; height: 44px; font-size: 16px; }
         }
-
         @media (max-width: 480px) {
-            .logo-text { display: none; }
             .nominees-grid { grid-template-columns: 1fr; }
             .btn-share-card { width: 90%; padding: 12px 20px; font-size: 12px; }
-            .modal-title { font-size: 18px; }
+            .return-link span { display: none; }
         }
     </style>
 </head>
 <body>
 
+    <div id="single-page-bg" aria-hidden="true"></div>
+
     <nav>
-        <a href="index.html" class="logo-container">
-            <img src="icono.adele.jpeg" alt="Perfil" class="perfil-img" onerror="this.src='https://placehold.co/40x40/C5A059/FFFFFF?text=D'">
-            <span class="logo-text">DAYDREAMERS AWARDS</span>
+        <a href="index.html" class="logo-container" aria-label="Daydreamers Awards">
+            <img src="logotipo-2.jpeg" alt="Daydreamers Awards" class="nav-logo-img">
         </a>
         <div class="nav-controls">
-            <button id="themeToggle" class="icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode"><i class="fas fa-moon"></i></button>
+            <button id="themeToggle" class="icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode"><i class="fas fa-sun"></i></button>
             <button id="langToggle" class="icon-btn" onclick="toggleLanguage()" title="Change Language">ES</button>
-            <a href="index.html" class="return-link" data-i18n="return"><i class="fas fa-arrow-left"></i> Return</a>
+            <a href="index.html" class="return-link" data-i18n="return"><i class="fas fa-arrow-left"></i> <span>Return</span></a>
         </div>
     </nav>
 
     <header class="awards-header">
         <div class="banner-wrapper">
-            <img src="adele-fans.jpeg" alt="Daydreamers Awards 2026" class="awards-banner" onerror="this.src='https://placehold.co/900x300/FAFAFA/C5A059?text=Awards+Banner'">
+            <img src="adele-fans.jpeg" alt="Daydreamers Awards 2027" class="awards-banner" onerror="this.src='poster-2027.jpeg'">
         </div>
         <p class="awards-subtitle" data-i18n="subtitle">Support your favorite creators, communities, and moments. Votes decide the season winners.</p>
         <p class="opening-notice" id="openingNotice" data-i18n="opening_notice"><i class="fas fa-calendar-alt"></i> Voting opens on September 15th!</p>
@@ -402,7 +520,7 @@
     </div>
 
     <main class="categories-container" id="categoriesContainer">
-        <div style="text-align: center; color: var(--gold); font-size: 18px; font-family: var(--font-classic);"><i class="fas fa-spinner fa-spin"></i> <span data-i18n="loading_nominees">Loading nominees...</span></div>
+        <div style="text-align: center; color: var(--accent-color); font-size: 18px; font-family: 'Cinzel', serif;"><i class="fas fa-spinner fa-spin"></i> <span data-i18n="loading_nominees">Loading nominees...</span></div>
     </main>
 
     <button class="btn-share-card" id="btnGenerarShare" style="display:none;" onclick="generarShareCard()">
@@ -412,7 +530,7 @@
     <div id="shareCardRender">
         <h2>My Votes Daydreamers Awards</h2>
         <div id="shareCardItems"></div>
-        <p style="margin-top: 25px; font-size: 11px; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase;">Join the vote!</p>
+        <p style="margin-top: 25px; font-size: 11px; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase;">Join the vote!</p>
     </div>
 
     <div class="admin-btn" onclick="pedirPasswordAdmin('menu')" title="Administrar Nominados">
@@ -420,20 +538,34 @@
     </div>
 
     <div class="custom-modal-overlay" id="modalOverlay">
-        <div class="custom-modal" id="modalContenido">
-        </div>
+        <div class="custom-modal" id="modalContenido"></div>
     </div>
 
     <script>
-        // API Key de ImgBB proporcionada
-        const IMGBB_API_KEY = "f5567fb36a6232aae841ea9aac0ee139";
+        // La clave de ImgBB ya no está aquí: se obtiene con getImgbbKey() (módulo de Firebase).
 
-        // ==========================================
-        // DICCIONARIO DE IDIOMAS Y THEME
-        // ==========================================
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const bgImages = [
+            "url('fondo.207-1.jpeg')",
+            "url('fondo.2027-2.jpeg')",
+            "url('fondo.2027-3.jpeg')",
+            "url('Fondo.2027.jpeg')"
+        ];
+        window.addEventListener('scroll', () => {
+            const bgEl = document.getElementById('single-page-bg');
+            if (!bgEl) return;
+            const docHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+            const ratio = Math.min(Math.max(window.scrollY / docHeight, 0), 0.999);
+            const index = Math.floor(ratio * bgImages.length);
+            if (bgEl.style.backgroundImage !== bgImages[index]) {
+                bgEl.style.backgroundImage = bgImages[index];
+            }
+        }, { passive: true });
+
         const i18n = {
             en: {
-                return: '<i class="fas fa-arrow-left"></i> Return',
+                return: '<i class="fas fa-arrow-left"></i> <span>Return</span>',
                 subtitle: 'Support your favorite creators, communities, and moments. Votes decide the season winners.',
                 opening_notice: 'Voting opens on September 15th!',
                 calculating: 'Calculating...',
@@ -446,6 +578,7 @@
                 categories: 'categories',
                 generate_card: 'Generate My Voting Card',
                 closed: 'VOTING CLOSED',
+                open_now: 'VOTING OPEN',
                 opens_in: 'Opens in:',
                 closes_in: 'Closes in:',
                 vote_btn: 'Vote',
@@ -454,7 +587,7 @@
                 loading_nominees: 'Loading nominees...'
             },
             es: {
-                return: '<i class="fas fa-arrow-left"></i> Volver',
+                return: '<i class="fas fa-arrow-left"></i> <span>Volver</span>',
                 subtitle: 'Apoya a tus creadores, comunidades y momentos favoritos. Los votos deciden a los ganadores.',
                 opening_notice: '¡Las votaciones se abren el 15 de septiembre!',
                 calculating: 'Calculando...',
@@ -467,6 +600,7 @@
                 categories: 'categorías',
                 generate_card: 'Generar Mi Tarjeta',
                 closed: 'VOTACIONES CERRADAS',
+                open_now: 'VOTACIONES ABIERTAS',
                 opens_in: 'Abre en:',
                 closes_in: 'Cierra en:',
                 vote_btn: 'Votar',
@@ -477,7 +611,7 @@
         };
 
         let currentLang = 'en';
-        let currentTheme = 'light';
+        let currentTheme = 'dark';
 
         function toggleTheme() {
             currentTheme = currentTheme === 'light' ? 'dark' : 'light';
@@ -490,7 +624,7 @@
             currentLang = currentLang === 'en' ? 'es' : 'en';
             document.getElementById('langToggle').innerText = currentLang === 'en' ? 'ES' : 'EN';
             actualizarTextosUI();
-            renderizarVotaciones(); // Re-renderizar para actualizar textos de botones/resultados
+            renderizarVotaciones();
             actualizarFiltros();
         }
 
@@ -508,6 +642,7 @@
                 }
             });
             actualizarTextoProgreso();
+            actualizarEstadoVotacion();
         }
 
         // Variables Globales
@@ -517,10 +652,8 @@
         let totalCategoriasGlobal = 0;
         let categoriasVotadasGlobal = 0;
         
-        // FECHAS DE APERTURA Y CIERRE
-        const fechaAperturaFija = new Date("2026-09-15T00:00:00").getTime();
-        const fechaCierre = new Date("2026-10-01T00:00:00").getTime();
-        let votacionesAbiertasPorFecha = false;
+        // La votación se abre y cierra SOLO desde el panel admin (configGlobal.votacionesCerradas).
+        let configCargada = false;
 
         const modalOverlay = document.getElementById('modalOverlay');
         const modalContenido = document.getElementById('modalContenido');
@@ -533,9 +666,6 @@
         function cerrarModal() { modalOverlay.style.display = 'none'; }
         modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) cerrarModal(); });
 
-        // ==========================================
-        // INICIO Y CONFIGURACIÓN FIREBASE
-        // ==========================================
         function initAwardsLogic() {
             actualizarTextosUI();
             const { db, appId, collection, doc, onSnapshot } = window.fb;
@@ -545,7 +675,8 @@
                 if (docSnap.exists()) {
                     configGlobal = docSnap.data();
                 }
-                iniciarCuentaRegresiva();
+                configCargada = true;
+                actualizarEstadoVotacion();
                 renderizarVotaciones();
             });
 
@@ -560,66 +691,22 @@
             });
         }
 
-        // ==========================================
-        // CUENTA REGRESIVA Y CONTROL DE FECHAS
-        // ==========================================
-        function iniciarCuentaRegresiva() {
+        function actualizarEstadoVotacion() {
+            if (!configCargada) return; // hasta leer la configuración, se mantiene el texto de carga
             const timerElement = document.getElementById('countdown');
             const noticeElement = document.getElementById('openingNotice');
-
-            const intervalo = setInterval(() => {
-                if(configGlobal.votacionesCerradas) {
-                    timerElement.innerHTML = `<i class="fas fa-lock"></i> ${i18n[currentLang].closed}`;
-                    noticeElement.style.display = 'none';
-                    clearInterval(intervalo);
-                    return;
-                }
-                
-                const now = new Date().getTime();
-                let anteriorEstado = votacionesAbiertasPorFecha;
-
-                if (now < fechaAperturaFija) {
-                    votacionesAbiertasPorFecha = false;
-                    noticeElement.style.display = 'block';
-                    const distance = fechaAperturaFija - now;
-                    const d = Math.floor(distance / (1000 * 60 * 60 * 24));
-                    const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                    timerElement.innerHTML = `<i class="fas fa-clock"></i> ${i18n[currentLang].opens_in} ${d}d ${h}h ${m}m`;
-                } else if (now < fechaCierre) {
-                    votacionesAbiertasPorFecha = true;
-                    noticeElement.style.display = 'none';
-                    const distance = fechaCierre - now;
-                    const d = Math.floor(distance / (1000 * 60 * 60 * 24));
-                    const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                    timerElement.innerHTML = `<i class="fas fa-clock"></i> ${i18n[currentLang].closes_in} ${d}d ${h}h ${m}m`;
-                } else {
-                    votacionesAbiertasPorFecha = false;
-                    timerElement.innerHTML = `<i class="fas fa-lock"></i> ${i18n[currentLang].closed}`;
-                    noticeElement.style.display = 'none';
-                    clearInterval(intervalo);
-                    if(!configGlobal.votacionesCerradas) {
-                        configGlobal.votacionesCerradas = true;
-                        renderizarVotaciones();
-                    }
-                }
-
-                if (anteriorEstado !== votacionesAbiertasPorFecha) {
-                    renderizarVotaciones();
-                }
-            }, 1000);
+            noticeElement.style.display = 'none'; // ya no hay aviso de fecha de apertura
+            timerElement.innerHTML = configGlobal.votacionesCerradas
+                ? `<i class="fas fa-lock"></i> ${i18n[currentLang].closed}`
+                : `<i class="fas fa-unlock"></i> ${i18n[currentLang].open_now}`;
         }
 
-        // ==========================================
-        // FILTROS Y BÚSQUEDA DINÁMICA
-        // ==========================================
         function actualizarFiltros() {
             const select = document.getElementById('categoryFilter');
             const categoriasUnicas = [...new Set(nominadosData.map(n => n.categoria.toUpperCase()))];
             select.innerHTML = `<option value="ALL">${i18n[currentLang].all_categories}</option>`;
             categoriasUnicas.forEach(c => {
-                select.innerHTML += `<option value="${c}">${c}</option>`;
+                select.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`;
             });
         }
 
@@ -653,12 +740,9 @@
             document.getElementById('progressText').innerText = `${i18n[currentLang].voted_in} ${categoriasVotadasGlobal} ${i18n[currentLang].out_of} ${totalCategoriasGlobal} ${i18n[currentLang].categories}`;
         }
 
-        // ==========================================
-        // RENDERIZAR CATEGORÍAS Y NOMINADOS
-        // ==========================================
         function renderizarVotaciones() {
             if (nominadosData.length === 0) {
-                categoriesContainer.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-family: var(--font-classic); font-size: 18px;">${i18n[currentLang].no_nominees}</p>`;
+                categoriesContainer.innerHTML = `<p style="text-align:center; color:var(--text-muted); font-family: 'Playfair Display', serif; font-size: 18px;">${i18n[currentLang].no_nominees}</p>`;
                 return;
             }
 
@@ -674,20 +758,16 @@
             categoriesContainer.innerHTML = ''; 
 
             if(configGlobal.votacionesCerradas) {
-                categoriesContainer.innerHTML = `<div style="text-align:center; background:var(--card-bg); color:var(--gold); padding:20px; border-radius:var(--radius-classic); font-weight:600; margin-bottom:20px; border: 1px solid var(--border-color); font-family:var(--font-classic); font-size: 18px;">${i18n[currentLang].voting_closed_thanks}</div>`;
+                categoriesContainer.innerHTML = `<div style="text-align:center; background:var(--card-bg); color:var(--accent-color); padding:20px; border-radius:8px; font-weight:600; margin-bottom:20px; border: 1px solid var(--border-color); font-family:'Cinzel', serif; font-size: 17px;">${i18n[currentLang].voting_closed_thanks}</div>`;
             }
 
-            const isLocked = !votacionesAbiertasPorFecha && !configGlobal.votacionesCerradas;
+            const isLocked = false; // el bloqueo lo decide solo configGlobal.votacionesCerradas (ver arriba)
 
             for (const [categoria, nominados] of Object.entries(categoriasObj)) {
                 nominados.sort((a, b) => (b.votos || 0) - (a.votos || 0));
 
                 const claveLocal = `voto_awards_${categoria}`;
                 let votoGuardadoId = localStorage.getItem(claveLocal);
-                
-                if (window.currentUserUid && localStorage.getItem(`${claveLocal}_uid`) !== window.currentUserUid) {
-                    // Prevención cuenta anonima
-                }
                 
                 const categoriaYaVotada = votoGuardadoId !== null;
                 if(categoriaYaVotada) categoriasVotadasGlobal++;
@@ -700,8 +780,8 @@
                     const porcentaje = totalVotosCat > 0 ? ((nom.votos / totalVotosCat) * 100).toFixed(1) : 0;
                     
                     const editBtnHtml = esAdmin ? `<button class="btn-edit-nominee" onclick="editarNominado('${nom.id}')" title="Editar Nominado"><i class="fas fa-pen"></i></button>` : '';
-                    const seguidoresHtml = nom.seguidores ? `<p class="nominee-followers">${nom.seguidores}</p>` : '';
-                    const enlaceHtml = nom.enlace ? `<a href="${nom.enlace}" target="_blank" class="nominee-link">Ver Más <i class="fas fa-angle-right"></i></a>` : '';
+                    const seguidoresHtml = nom.seguidores ? `<p class="nominee-followers">${esc(nom.seguidores)}</p>` : '';
+                    const enlaceHtml = nom.enlace ? `<a href="${esc(nom.enlace)}" target="_blank" class="nominee-link">Ver Más <i class="fas fa-angle-right"></i></a>` : '';
 
                     let accionHtml = '';
                     
@@ -716,22 +796,22 @@
                     } else {
                         const disabledAttr = isLocked ? 'disabled title="Votaciones aún no abiertas"' : '';
                         accionHtml = `
-                            <p class="nominee-votes">${nom.votos || 0} ${i18n[currentLang].votes_word}</p>
-                            <button class="btn-vote" ${disabledAttr} onclick="confirmarVotoModal('${nom.id}', '${categoria}', '${nom.nombre.replace(/'/g, "\\'")}')">${i18n[currentLang].vote_btn}</button>
+                            <p class="nominee-votes"><i class="fas fa-star"></i> ${nom.votos || 0} ${i18n[currentLang].votes_word}</p>
+                            <button class="btn-vote" ${disabledAttr} onclick="confirmarVotoModal('${nom.id}')">${i18n[currentLang].vote_btn}</button>
                         `;
                     }
 
-                    const placeholder = `https://placehold.co/400x300/EAEAEA/C5A059?text=${nom.nombre.substring(0,2)}`;
+                    const placeholder = `https://placehold.co/400x300/0f172a/7dd3fc?text=${encodeURIComponent(nom.nombre.substring(0,2)).replace(/'/g, '%27')}`;
 
                     htmlTarjetas += `
-                        <div class="nominee-card" data-name="${nom.nombre}">
+                        <div class="nominee-card" data-name="${esc(nom.nombre)}">
                             ${editBtnHtml}
                             <div class="nominee-img-wrapper">
-                                <img src="${nom.imagenUrl}" alt="${nom.nombre}" class="nominee-img" loading="lazy" onerror="this.src='${placeholder}'">
+                                <img src="${nom.imagenUrl}" alt="${esc(nom.nombre)}" class="nominee-img" loading="lazy" onerror="this.src='${placeholder}'">
                             </div>
                             <div class="nominee-info">
                                 <div class="nominee-header">
-                                    <h3 class="nominee-name">${nom.nombre}</h3>
+                                    <h3 class="nominee-name">${esc(nom.nombre)}</h3>
                                     ${seguidoresHtml}
                                     ${enlaceHtml}
                                 </div>
@@ -747,7 +827,7 @@
                 seccionCat.className = 'category-section';
                 seccionCat.setAttribute('data-categoria', categoria);
                 seccionCat.innerHTML = `
-                    <h2 class="category-title">${categoria}</h2>
+                    <h2 class="category-title">${esc(categoria)}</h2>
                     <div class="nominees-grid">
                         ${htmlTarjetas}
                     </div>
@@ -766,11 +846,12 @@
             aplicarFiltros(); 
         }
 
-        // ==========================================
-        // SISTEMA DE VOTACIÓN (CON CONFIRMACIÓN)
-        // ==========================================
-        window.confirmarVotoModal = function(nomineeId, categoria, nomineeNombre) {
-            if (configGlobal.votacionesCerradas || !votacionesAbiertasPorFecha) { return; }
+        window.confirmarVotoModal = function(nomineeId) {
+            const nomSel = nominadosData.find(n => n.id === nomineeId);
+            if (!nomSel) return;
+            const categoria = nomSel.categoria.toUpperCase();
+            const nomineeNombre = nomSel.nombre;
+            if (configGlobal.votacionesCerradas) { return; }
 
             const btnConfirm = currentLang === 'en' ? 'Confirm Vote' : 'Confirmar Voto';
             const btnCancel = currentLang === 'en' ? 'Cancel' : 'Cancelar';
@@ -778,19 +859,22 @@
 
             abrirModalHTML(`
                 <h3 class="modal-title">${btnConfirm}</h3>
-                <p style="text-align:center; font-size:15px; margin-bottom:20px; font-family: var(--font-classic);">
-                    ${currentLang === 'en' ? 'You are about to vote for' : 'Estás a punto de votar por'} <strong style="color:var(--gold);">${nomineeNombre}</strong> 
-                    ${currentLang === 'en' ? 'in' : 'en'} <strong>${categoria}</strong>.
+                <p style="text-align:center; font-size:15px; margin-bottom:20px; font-family: 'Playfair Display', serif;">
+                    ${currentLang === 'en' ? 'You are about to vote for' : 'Estás a punto de votar por'} <strong style="color:var(--accent-color);">${esc(nomineeNombre)}</strong> 
+                    ${currentLang === 'en' ? 'in' : 'en'} <strong>${esc(categoria)}</strong>.
                 </p>
                 <div class="form-group">
-                    <textarea id="comentarioVoto" placeholder="${commentPlaceholder}"></textarea>
+                    <textarea id="comentarioVoto" maxlength="300" placeholder="${commentPlaceholder}"></textarea>
                 </div>
-                <button class="btn-modal" onclick="ejecutarVoto('${nomineeId}', '${categoria}')">${btnConfirm}</button>
+                <button class="btn-modal" onclick="ejecutarVoto('${nomineeId}')">${btnConfirm}</button>
                 <button class="btn-modal cancel" onclick="cerrarModal()">${btnCancel}</button>
             `);
         }
 
-        window.ejecutarVoto = function(nomineeId, categoria) {
+        window.ejecutarVoto = function(nomineeId) {
+            const nomVot = nominadosData.find(n => n.id === nomineeId);
+            if (!nomVot) return;
+            const categoria = nomVot.categoria.toUpperCase();
             const comentario = document.getElementById('comentarioVoto').value.trim();
             const { db, appId, doc, updateDoc, increment, arrayUnion } = window.fb;
             const nomRef = doc(db, 'artifacts', appId, 'public', 'data', 'awards_nominees', nomineeId);
@@ -810,20 +894,17 @@
                 const msgSuccess = currentLang === 'en' ? 'Your vote has been successfully counted.' : 'Tu voto se ha contabilizado con éxito.';
                 
                 abrirModalHTML(`
-                    <h3 class="modal-title" style="color: var(--gold); border-bottom: none;"><i class="fas fa-check-circle"></i></h3>
-                    <h4 style="text-align:center; font-family: var(--font-classic); font-size: 20px; margin-bottom: 10px;">${titleSuccess}</h4>
+                    <h3 class="modal-title" style="color: var(--accent-color); border-bottom: none;"><i class="fas fa-check-circle"></i></h3>
+                    <h4 style="text-align:center; font-family: 'Cinzel', serif; font-size: 20px; margin-bottom: 10px;">${titleSuccess}</h4>
                     <p style="text-align:center; color: var(--text-muted); font-size: 14px;">${msgSuccess}</p>
                     <button class="btn-modal" style="margin-top:25px;" onclick="cerrarModal()">${currentLang === 'en' ? 'Continue' : 'Continuar'}</button>
                 `);
             }).catch(err => {
                 console.error("Error al votar: ", err);
-                ddNotify("Hubo un error registrando tu voto.");
+                alert("Hubo un error registrando tu voto.");
             });
         }
 
-        // ==========================================
-        // GENERAR TARJETA DE VOTANTE (SHARE CARD + CUSTOM ANIMATION)
-        // ==========================================
         window.generarShareCard = function() {
             const containerItems = document.getElementById('shareCardItems');
             containerItems.innerHTML = '';
@@ -835,15 +916,15 @@
                     votosRealizados++;
                     containerItems.innerHTML += `
                         <div class="share-item">
-                            <span>${categoria}</span>
-                            <strong>${nom.nombre}</strong>
+                            <span>${esc(categoria)}</span>
+                            <strong>${esc(nom.nombre)}</strong>
                         </div>
                     `;
                 }
             });
 
             if(votosRealizados === 0) {
-                ddNotify(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
+                alert(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
                 return;
             }
 
@@ -868,8 +949,7 @@
             `);
 
             setTimeout(() => {
-                const isDark = currentTheme === 'dark';
-                const bgCanvas = isDark ? '#1A1A1A' : '#FFFFFF';
+                const bgCanvas = currentTheme === 'dark' ? '#0d1016' : '#FFFFFF';
                 
                 html2canvas(elementoCanvas, { backgroundColor: bgCanvas }).then(canvas => {
                     elementoCanvas.style.left = "-9999px"; 
@@ -881,7 +961,7 @@
 
                     abrirModalHTML(`
                         <h3 class="modal-title">${titleCard}</h3>
-                        <div style="text-align:center; margin-bottom:20px; border: 1px solid var(--border-color); padding: 5px; background: var(--light-bg);">
+                        <div style="text-align:center; margin-bottom:20px; border: 1px solid var(--border-color); padding: 5px; background: var(--bg-main);">
                             <img src="${imgData}" style="width:100%; max-width:380px; display:block; margin: 0 auto;">
                         </div>
                         <a href="${imgData}" download="My_Daydreamers_Votes.png" class="btn-modal" style="display:block; text-align:center; text-decoration:none;">
@@ -893,9 +973,6 @@
             }, 2500); 
         }
 
-        // ==========================================
-        // PANEL DE ADMINISTRADOR & EXPORTACIÓN CSV
-        // ==========================================
         window.pedirPasswordAdmin = function(accion = 'menu', nomineeId = null) {
             if (esAdmin) {
                 if (accion === 'editar') mostrarFormularioEditar(nomineeId);
@@ -914,26 +991,25 @@
         }
 
         window.verificarAdminAwards = function(accion = 'menu', nomineeId = null) {
-            // Contraseña fija eliminada: el acceso lo valida Firebase Auth (votaciones-mejoras.js).
-            if (typeof window.pedirPasswordAdmin === 'function') return window.pedirPasswordAdmin(accion, nomineeId);
-            ddNotify('Admin login unavailable');
+            // La contraseña fija se eliminó: el acceso pasa por el login de Firebase (votaciones-mejoras.js).
+            window.pedirPasswordAdmin(accion, nomineeId);
         }
 
         function mostrarFormularioAdmin() {
             const btnEstadoVotaciones = configGlobal.votacionesCerradas 
-                ? `<button class="btn-modal" style="background:#2b3e50; border-color: #2b3e50;" onclick="toggleEstadoVotaciones(false)">Reabrir Votaciones</button>`
+                ? `<button class="btn-modal" style="background:#10b981; border-color:#10b981; color:#fff;" onclick="toggleEstadoVotaciones(false)">Reabrir Votaciones</button>`
                 : `<button class="btn-modal danger" onclick="toggleEstadoVotaciones(true)">Cerrar Forzoso (Fin)</button>`;
 
             abrirModalHTML(`
                 <h3 class="modal-title">Panel de Administración</h3>
                 
-                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom: 25px;">
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom: 22px;">
                     <button class="btn-modal cancel" style="margin-top:0;" onclick="exportarResultadosCSV()">Exportar CSV</button>
                     ${btnEstadoVotaciones}
                 </div>
 
-                <hr style="border:0; border-top:1px solid var(--border-color); margin-bottom:20px;">
-                <h4 style="color:var(--text-main); margin-bottom:15px; text-align: center; font-family: var(--font-classic);">Añadir Nuevo Nominado</h4>
+                <hr style="border:0; border-top:1px solid var(--border-color); margin-bottom:18px;">
+                <h4 style="color:var(--text-main); margin-bottom:14px; text-align: center; font-family: 'Cinzel', serif;">Añadir Nuevo Nominado</h4>
 
                 <div class="form-group"><input type="text" id="addNomNombre" placeholder="Nombre (Ej: Adele Global)"></div>
                 <div class="form-group"><input type="text" id="addNomCategoria" placeholder="Categoría (Ej: Mejor Comunidad)"></div>
@@ -952,7 +1028,7 @@
             const { db, appId, doc, setDoc } = window.fb;
             const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'awards_settings', 'config');
             await setDoc(configRef, { votacionesCerradas: cerrar }, { merge: true });
-            ddNotify(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
+            alert(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
             mostrarFormularioAdmin();
         }
 
@@ -964,9 +1040,10 @@
             });
 
             dataExportar.forEach(n => {
-                const name = (n.nombre || "").replace(/"/g, '""');
-                const cat = (n.categoria || "").replace(/"/g, '""');
-                csvContent += `${n.id},"${name}","${cat}",${n.votos || 0},"${n.seguidores || ''}","${n.enlace || ''}"\n`;
+                const cel = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return s.replace(/"/g, '""'); };
+                const name = cel(n.nombre);
+                const cat = cel(n.categoria);
+                csvContent += `${n.id},"${name}","${cat}",${n.votos || 0},"${cel(n.seguidores)}","${cel(n.enlace)}"\n`;
             });
 
             const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), csvContent], { type: "text/csv;charset=utf-8;" }); 
@@ -989,14 +1066,14 @@
             const btnGuardar = document.getElementById('btnGuardarNom');
 
             if (!nombre || !categoria || fileInput.files.length === 0) {
-                ddNotify("Completa nombre, categoría e imagen."); return;
+                alert("Completa nombre, categoría e imagen."); return;
             }
 
             btnGuardar.disabled = true; loader.style.display = 'block';
 
             try {
                 const formData = new FormData(); formData.append('image', fileInput.files[0]);
-                const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${await getImgbbKey()}`, { method: 'POST', body: formData });
                 const imgbbData = await imgbbResponse.json();
                 
                 if (!imgbbData.success) throw new Error("Error ImgBB");
@@ -1009,16 +1086,13 @@
                     imagenUrl: imgbbData.data.url, votos: 0, fechaRegistro: new Date().toISOString()
                 });
 
-                abrirModalHTML(`<h3 class="modal-title" style="color:var(--gold);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
+                abrirModalHTML(`<h3 class="modal-title" style="color:var(--accent-color);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
             } catch (error) {
-                console.error(error); ddNotify("Error en el proceso.");
+                console.error(error); alert("Error en el proceso.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
 
-        // ==========================================
-        // EDITAR NOMINADO
-        // ==========================================
         window.editarNominado = function(nomineeId) {
             if (!esAdmin) pedirPasswordAdmin('editar', nomineeId);
             else mostrarFormularioEditar(nomineeId);
@@ -1029,10 +1103,10 @@
             if (!nom) return;
             abrirModalHTML(`
                 <h3 class="modal-title">Editar Nominado</h3>
-                <div class="form-group"><label>Nombre</label><input type="text" id="editNomNombre" value="${nom.nombre || ''}"></div>
-                <div class="form-group"><label>Categoría</label><input type="text" id="editNomCategoria" value="${nom.categoria || ''}"></div>
-                <div class="form-group"><label>Subtítulo/Seguidores</label><input type="text" id="editNomSeguidores" value="${nom.seguidores || ''}"></div>
-                <div class="form-group"><label>Enlace</label><input type="url" id="editNomEnlace" value="${nom.enlace || ''}"></div>
+                <div class="form-group"><label>Nombre</label><input type="text" id="editNomNombre" value="${esc(nom.nombre || '')}"></div>
+                <div class="form-group"><label>Categoría</label><input type="text" id="editNomCategoria" value="${esc(nom.categoria || '')}"></div>
+                <div class="form-group"><label>Subtítulo/Seguidores</label><input type="text" id="editNomSeguidores" value="${esc(nom.seguidores || '')}"></div>
+                <div class="form-group"><label>Enlace</label><input type="url" id="editNomEnlace" value="${esc(nom.enlace || '')}"></div>
                 <div class="form-group"><label>Nueva Fotografía (Opcional)</label><input type="file" id="editNomFile" accept="image/*"></div>
                 <div id="uploadLoader" class="admin-spinner"><i class="fas fa-spinner fa-spin"></i> Actualizando...</div>
                 <button class="btn-modal" id="btnActualizarNom" onclick="actualizarNominado('${nom.id}', '${nom.imagenUrl}')">Guardar Cambios</button>
@@ -1051,7 +1125,7 @@
             try {
                 if (fileInput.files.length > 0) {
                     const formData = new FormData(); formData.append('image', fileInput.files[0]);
-                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${await getImgbbKey()}`, { method: 'POST', body: formData });
                     const data = await res.json();
                     if (data.success) imageUrl = data.data.url;
                 }
@@ -1066,12 +1140,11 @@
                 });
                 cerrarModal();
             } catch (error) {
-                console.error(error); ddNotify("Error al actualizar.");
+                console.error(error); alert("Error al actualizar.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
     </script>
-    <script src="dd-ui.js"></script>
     <script src="votaciones-mejoras.js"></script>
 </body>
 </html>
