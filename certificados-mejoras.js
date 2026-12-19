@@ -1,10 +1,8 @@
-/* Daydreamers Awards - certificados-mejoras.js (aditivo: no modifica tu certificados.html)
-   Uso: <script type="module" src="certificados-mejoras.js"></script> justo DESPUÉS de tu <script type="module"> principal. */
 import { getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-const APP_ID = 'app-de-proyectos-3279c'; // el mismo appId que usa esta página
+const APP_ID = 'app-de-proyectos-3279c'; 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -22,7 +20,6 @@ const t = k => T[lang()][k];
 const norm = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 const safeUrl = u => (/^https:\/\//i.test(u || '') ? u : '');
 
-/* ---------- CSS ---------- */
 const css = document.createElement('style');
 css.textContent = `
 .btn-filled,.btn-classic:hover{color:#1a1508!important}
@@ -39,7 +36,6 @@ document.head.appendChild(css);
 $('#search-results').insertAdjacentHTML('afterend', '<div id="ddStatus" role="status" aria-live="polite"></div><div id="ddList"></div>');
 $('.footer-text').textContent = $('.footer-text').textContent.replace('2024', '2026');
 
-/* ---------- Tema e idioma persistentes ---------- */
 const oTh = window.toggleTheme, oLg = window.toggleLang;
 window.toggleTheme = () => { oTh(); store.set('dd_theme', document.documentElement.getAttribute('data-theme')); };
 window.toggleLang = () => { oLg(); store.set('dd_lang', lang()); paint(); };
@@ -48,7 +44,6 @@ window.toggleLang = () => { oLg(); store.set('dd_lang', lang()); paint(); };
   const lg = store.get('dd_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
   if (lg !== lang()) oLg(); }
 
-/* ---------- Login admin real (Firebase Auth) ---------- */
 window.pedirPasswordAdmin = function () {
   $('#adminModalContent').innerHTML = `
    <h3 class="classic-title" style="color:var(--text-main);font-size:1.5rem;margin-bottom:1rem"><i class="fas fa-lock" style="color:var(--primary-color)"></i> ${t('loginT')}</h3>
@@ -71,7 +66,6 @@ window.pedirPasswordAdmin = function () {
 };
 window.verificarAdmin = () => window.pedirPasswordAdmin(); // anula la contraseña en texto plano
 
-/* ---------- Datos propios (para buscar varias coincidencias) ---------- */
 let certs = [], loaded = false, failed = false, current = null;
 async function load() {
   try {
@@ -84,7 +78,6 @@ async function load() {
   search(); openFromUrl.once();
 }
 
-/* ---------- Búsqueda: varias coincidencias, sin acentos ---------- */
 const input = $('#search-input'), list = $('#ddList'), stat = $('#ddStatus'), wrap = $('#cert-wrapper');
 const status = m => { stat.textContent = m; };
 function search() {
@@ -102,7 +95,6 @@ function search() {
   status(`${m.length} ${t('found')}`);
   if (m.length === 1) show(m[0]); else if (current && !m.includes(current)) wrap.style.display = 'none';
 }
-// captura el evento antes de que llegue al buscador original (que solo mostraba la primera coincidencia)
 document.addEventListener('input', e => { if (e.target === input) { e.stopImmediatePropagation(); search(); } }, true);
 list.addEventListener('click', e => { const b = e.target.closest('.dd-item'); const c = b && certs.find(x => x.id === b.dataset.id); if (c) { show(c); wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
 
@@ -118,7 +110,6 @@ function show(c) {
   wrap.style.display = 'flex';
   history.replaceState(null, '', `?id=${encodeURIComponent(c.id)}`);
 }
-// descarga real de la imagen (el atributo download no funciona entre dominios)
 $('#btn-dl-img').addEventListener('click', async e => {
   if (!current) return; e.preventDefault();
   const url = safeUrl(current.imageUrl); if (!url) return;
@@ -137,7 +128,6 @@ $('#ddShare').onclick = async () => {
 };
 $('#ddPrint').onclick = () => print();
 
-/* ---------- Enlace directo: ?id=... o ?q=nombre ---------- */
 const openFromUrl = { done: false, once() {
   if (this.done) return; this.done = true;
   const p = new URLSearchParams(location.search), c = certs.find(x => x.id === p.get('id'));
@@ -145,7 +135,6 @@ const openFromUrl = { done: false, once() {
   else if (p.get('q')) { input.value = p.get('q'); search(); }
 } };
 
-/* ---------- Tabla admin: recarga y limpieza XSS ---------- */
 function clean(tb) {
   $$('script,iframe,object,embed,style,link', tb).forEach(n => n.remove());
   $$('*', tb).forEach(n => [...n.attributes].forEach(a => {
@@ -161,7 +150,6 @@ let timer;
 new MutationObserver(() => { clean($('#admin-table-body')); clearTimeout(timer); timer = setTimeout(load, 800); })
   .observe($('#admin-table-body'), { childList: true });
 
-/* ---------- Accesibilidad ---------- */
 function paint() {
   document.documentElement.lang = lang();
   input.setAttribute('aria-label', t('label'));
