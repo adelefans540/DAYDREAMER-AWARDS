@@ -647,6 +647,7 @@
             store.set(SUB_KEY, JSON.stringify([...s].slice(-200)));
         }
 
+        // Correo de confirmación con EmailJS. Si falla, el suscriptor ya quedó guardado: solo se registra el error.
         async function sendConfirmation(email) {
             if (!window.emailjs) return;
             try {
@@ -688,6 +689,7 @@
                 notifyEmail.value = '';
             } catch (error) {
                 if (error && error.code === 'permission-denied') {
+                    // Con la regla actual, esto solo ocurre si el correo ya existe en Firestore.
                     markRegistered(email);
                     showMsg(dict.already_msg, 'amber');
                 } else {
@@ -699,6 +701,7 @@
             }
         });
 
+        // Si el navegador bloquea la reproducción automática, la reintenta con el primer toque o clic
         const bgVideo = document.getElementById('bg-video');
         const retryPlay = () => bgVideo.play().catch(() => {});
         bgVideo.play().catch(() => {
@@ -706,6 +709,7 @@
             document.addEventListener('touchstart', retryPlay, { once: true });
         });
 
+        // Preferencias guardadas (o idioma del navegador la primera vez)
         applyTheme(store.get('maint_theme') || 'dark');
         currentLang = store.get('maint_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
         applyMaintLang();
