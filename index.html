@@ -12,11 +12,14 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 
+    <!-- EmailJS SDK (correo de confirmación al suscribirse) -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAAW-bBHn7MXXJNsVW0EAiH5kf69C9DAeg",
@@ -35,11 +38,19 @@
 
         signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
 
-        window.subscribeEmail = async (email) => {
-            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers'), {
+        // El ID del documento es el hash SHA-256 del correo. Como las reglas solo permiten
+        // CREAR suscriptores (nunca sobrescribirlos), un mismo correo no se puede registrar dos veces.
+        async function emailDocId(email) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        window.subscribeEmail = async (email, source) => {
+            const id = await emailDocId(email);
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers', id), {
                 email: email,
                 fechaRegistro: new Date().toISOString(),
-                source: 'maintenance_2027'
+                source: source
             });
         };
     </script>
@@ -426,6 +437,7 @@
                     type="email"
                     id="notifyEmail"
                     required
+                    autocomplete="email"
                     data-i18n-ph="email_ph"
                     placeholder="Enter your email for updates"
                     style="background: var(--input-bg); color: var(--text-main); border-color: var(--border-color);"
@@ -441,7 +453,7 @@
                 </button>
             </form>
 
-            <p id="formMessage" class="mt-3 text-xs sm:text-sm font-medium hidden"></p>
+            <p id="formMessage" role="status" aria-live="polite" class="mt-3 text-xs sm:text-sm font-medium hidden"></p>
         </div>
 
         <!-- Social Links -->
@@ -469,6 +481,15 @@
     </footer>
 
     <script>
+        // Configuración pública de EmailJS. Es una clave pensada para usarse en el navegador;
+        // la protección real está en restringir los dominios permitidos en el panel de EmailJS.
+        const EMAILJS_CONFIG = {
+            publicKey: 'sYfBbpI-VUzpbiuHg',
+            serviceId: 'service_c6zfrcq',
+            templateId: 'template_zcs8lun'
+        };
+        if (window.emailjs) emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+
         const i18nMaint = {
             en: {
                 pill: 'Scheduled Upgrade',
@@ -479,6 +500,7 @@
                 email_ph: 'Enter your email for updates',
                 notify_btn: 'Notify Me',
                 saving_btn: 'Saving...',
+                invalid_msg: 'Please enter a valid email address.',
                 success_msg: "You're on the list! We'll notify you as soon as the 2027 edition launches.",
                 already_msg: 'This email is already registered for launch updates.',
                 error_msg: 'Something went wrong. Please try again in a moment.',
@@ -493,6 +515,7 @@
                 email_ph: 'Ingresa tu correo para recibir novedades',
                 notify_btn: 'Avisarme',
                 saving_btn: 'Guardando...',
+                invalid_msg: 'Ingresa un correo electrónico válido.',
                 success_msg: '¡Ya estás en la lista! Te avisaremos en cuanto lance la edición 2027.',
                 already_msg: 'Este correo ya fue registrado para recibir avisos.',
                 error_msg: 'Ocurrió un error. Inténtalo de nuevo en un momento.',
@@ -500,27 +523,43 @@
             }
         };
 
+        const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/; // mismo formato que exigen las reglas
+        const SUB_KEY = 'maint_subscribed';
+        const store = {
+            get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+            set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+        };
+
+        const notifyForm = document.getElementById('notifyForm');
+        const notifyEmail = document.getElementById('notifyEmail');
+        const notifyBtn = document.getElementById('notifyBtn');
+        const formMessage = document.getElementById('formMessage');
+
         let currentLang = 'en';
         let currentTheme = 'dark';
-        const submittedEmails = new Set();
+
+        function applyTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
 
         function toggleTheme() {
-            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', currentTheme);
-            const icon = document.querySelector('#themeToggle i');
-            if (icon) {
-                icon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-            }
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+            store.set('maint_theme', currentTheme);
         }
 
         function toggleLang() {
             currentLang = currentLang === 'en' ? 'es' : 'en';
-            document.getElementById('langToggle').innerText = currentLang === 'en' ? 'ES' : 'EN';
+            store.set('maint_lang', currentLang);
             applyMaintLang();
         }
 
         function applyMaintLang() {
             const dict = i18nMaint[currentLang];
+            document.documentElement.lang = currentLang;
+            document.getElementById('langToggle').innerText = currentLang === 'en' ? 'ES' : 'EN';
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (dict[key]) el.innerHTML = dict[key];
@@ -529,49 +568,87 @@
                 const key = el.getAttribute('data-i18n-ph');
                 if (dict[key]) el.setAttribute('placeholder', dict[key]);
             });
-            const btn = document.getElementById('notifyBtn');
-            if (btn && !btn.disabled) btn.innerText = dict.notify_btn;
+            if (!notifyBtn.disabled) notifyBtn.innerText = dict.notify_btn;
         }
 
-        const notifyForm = document.getElementById('notifyForm');
-        const notifyEmail = document.getElementById('notifyEmail');
-        const notifyBtn = document.getElementById('notifyBtn');
-        const formMessage = document.getElementById('formMessage');
+        function showMsg(text, tone) {
+            const tones = { cyan: 'text-cyan-300', amber: 'text-amber-300', rose: 'text-rose-400' };
+            formMessage.textContent = text;
+            formMessage.className = 'mt-3 text-xs sm:text-sm font-medium ' + tones[tone];
+        }
+
+        function setBusy(busy) {
+            notifyBtn.disabled = busy;
+            notifyBtn.innerText = busy ? i18nMaint[currentLang].saving_btn : i18nMaint[currentLang].notify_btn;
+        }
+
+        // Lista local de correos ya registrados en este navegador (la verdad está en Firestore)
+        function registeredLocally() {
+            try { return new Set(JSON.parse(store.get(SUB_KEY) || '[]')); } catch { return new Set(); }
+        }
+        function markRegistered(email) {
+            const s = registeredLocally();
+            s.add(email);
+            store.set(SUB_KEY, JSON.stringify([...s].slice(-200)));
+        }
+
+        // Correo de confirmación con EmailJS. Si falla, el suscriptor ya quedó guardado: solo se registra el error.
+        async function sendConfirmation(email) {
+            if (!window.emailjs) return;
+            try {
+                await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
+                    to_email: email,
+                    edition: '2027',
+                    subscribed_at: new Date().toLocaleDateString(currentLang === 'es' ? 'es-MX' : 'en-US')
+                });
+            } catch (err) {
+                console.error('EmailJS error:', err);
+            }
+        }
 
         notifyForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = notifyEmail.value.trim().toLowerCase();
-            if (!email) return;
-
             const dict = i18nMaint[currentLang];
+            const email = notifyEmail.value.trim().toLowerCase();
 
-            if (submittedEmails.has(email)) {
-                formMessage.textContent = dict.already_msg;
-                formMessage.className = 'mt-3 text-xs sm:text-sm font-medium text-amber-300';
+            if (!EMAIL_RE.test(email) || email.length > 254) {
+                showMsg(dict.invalid_msg, 'amber');
+                return;
+            }
+            if (registeredLocally().has(email)) {
+                showMsg(dict.already_msg, 'amber');
                 return;
             }
 
-            notifyBtn.disabled = true;
-            notifyBtn.innerText = dict.saving_btn;
-            formMessage.classList.add('hidden');
-
+            formMessage.className = 'hidden';
+            setBusy(true);
             try {
-                if (typeof window.subscribeEmail === 'function') {
-                    await window.subscribeEmail(email);
+                if (typeof window.subscribeEmail !== 'function') {
+                    throw new Error('Firebase todavía no está listo');
                 }
-                submittedEmails.add(email);
-                formMessage.textContent = dict.success_msg;
-                formMessage.className = 'mt-3 text-xs sm:text-sm font-medium text-cyan-300';
+                await window.subscribeEmail(email, 'maintenance_2027');
+                markRegistered(email);
+                await sendConfirmation(email);
+                showMsg(dict.success_msg, 'cyan');
                 notifyEmail.value = '';
             } catch (error) {
-                console.error(error);
-                formMessage.textContent = dict.error_msg;
-                formMessage.className = 'mt-3 text-xs sm:text-sm font-medium text-rose-400';
+                if (error && error.code === 'permission-denied') {
+                    // Con la regla actual, esto solo ocurre si el correo ya existe en Firestore.
+                    markRegistered(email);
+                    showMsg(dict.already_msg, 'amber');
+                } else {
+                    console.error(error);
+                    showMsg(dict.error_msg, 'rose');
+                }
             } finally {
-                notifyBtn.disabled = false;
-                notifyBtn.innerText = i18nMaint[currentLang].notify_btn;
+                setBusy(false);
             }
         });
+
+        // Preferencias guardadas (o idioma del navegador la primera vez)
+        applyTheme(store.get('maint_theme') || 'dark');
+        currentLang = store.get('maint_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
+        applyMaintLang();
     </script>
 </body>
 </html>
