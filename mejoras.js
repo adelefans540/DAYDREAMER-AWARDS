@@ -1,9 +1,8 @@
-/* Daydreamers Awards - mejoras.js (aditivo: no modifica tu código original)
-   Uso: <script src="mejoras.js" defer></script> justo antes de </body> */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const csvSafe = v => { const s = String(v ?? ''); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }; // evita fórmulas en el CSV
 const lang = () => (typeof currentLang !== 'undefined' ? currentLang : 'en');
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
                 set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -34,7 +33,6 @@ const t = k => T[lang()][k];
 const MAP = [['Vote / Details','Votar / Detalles'],['Read More','Leer más'],['Visit Page','Visitar página'],
              ['Official Collaborator','Colaborador oficial'],['Votes','Votos']];
 
-/* ---------- CSS ---------- */
 const css = document.createElement('style');
 css.textContent = `
 .dd-skip{position:fixed;left:8px;top:-60px;background:var(--primary-color);color:#12100a;padding:10px 16px;z-index:5000;text-decoration:none;font-weight:600;transition:top .2s}
@@ -60,7 +58,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 @media (prefers-reduced-motion:reduce){.marquee-content{animation:none!important}.animate-up{transition:none!important}html{scroll-behavior:auto!important}}`;
 document.head.appendChild(css);
 
-/* ---------- Estructura nueva ---------- */
 document.body.insertAdjacentHTML('afterbegin', '<a class="dd-skip" href="#noticias" data-dd="skip"></a><div id="ddProg"></div>');
 document.body.insertAdjacentHTML('beforeend', '<button id="ddTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>');
 $('header .container')?.insertAdjacentHTML('beforeend', '<div id="ddCd" role="timer"></div>');
@@ -84,7 +81,6 @@ function paint() {
   filters(true); tick(); refresh();
 }
 
-/* ---------- Envolver funciones existentes ---------- */
 const oLang = window.aplicarIdioma;
 window.aplicarIdioma = function () { oLang(); paint(); };
 const oTheme = window.toggleTheme;
@@ -92,7 +88,6 @@ window.toggleTheme = function () { oTheme(); store.set('dd_theme', document.docu
 { const want = store.get('dd_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   if (want !== document.documentElement.getAttribute('data-theme')) oTheme(); }
 
-/* ---------- Login admin real (Firebase Auth) ---------- */
 window.pedirPasswordAdmin = function () {
   window.mostrarLoginAdmin();
   $('#adminModalContent').insertAdjacentHTML('beforeend', '<button class="btn-modal cancel" onclick="cerrarAdminModal()">Cancel</button>');
@@ -105,7 +100,6 @@ window.procesarLogin = async function () {
   if (window.isAdmin && typeof window.cargarNoticias === 'function') window.cargarNoticias();
 };
 
-/* ---------- Configuración en vivo (cuenta regresiva, votaciones) ---------- */
 let cfg = {};
 const cfgRef = () => { const { db, appId, doc } = window.fb; return doc(db, 'artifacts', appId, 'public', 'data', 'awards_settings', 'config'); };
 const wait = setInterval(() => {
@@ -125,7 +119,6 @@ function tick() {
 }
 setInterval(tick, 1000);
 
-/* ---------- Panel admin: extras ---------- */
 const oMenu = window.mostrarMenuAdmin;
 window.mostrarMenuAdmin = function () {
   oMenu();
@@ -149,14 +142,13 @@ window.mostrarMenuAdmin = function () {
     const { db, appId, collection, onSnapshot } = window.fb;
     const un = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers'), s => {
       un();
-      const rows = ['email,fecha', ...s.docs.map(x => { const d = x.data(); return `"${String(d.email).replace(/"/g, '""')}","${d.fechaRegistro || ''}"`; })];
+      const rows = ['email,fecha', ...s.docs.map(x => { const d = x.data(); return `"${csvSafe(d.email).replace(/"/g, '""')}","${d.fechaRegistro || ''}"`; })];
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
       a.download = 'suscriptores.csv'; a.click();
     }, () => mostrarAlerta('Error', 'fa-times', '#ff4444'));
   };
 };
 
-/* ---------- Limpieza XSS, traducción, compartir y filtros de las tarjetas ---------- */
 const ids = ['contenedor-nominados', 'contenedor-noticias', 'contenedor-colaboradores'];
 function clean(el) {
   $$('script,iframe,object,embed,link,style', el).forEach(n => n.remove());
@@ -208,7 +200,6 @@ function refresh() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() =
 const mo = new MutationObserver(refresh);
 ids.forEach(i => { const e = document.getElementById(i); if (e) mo.observe(e, { childList: true, subtree: true }); });
 
-/* ---------- Popup menos intrusivo ---------- */
 const po = $('#popupOverlay'); po.classList.add('dd-hold');
 $('.popup > button', po)?.addEventListener('click', () => store.set('dd_pop', String(Date.now() + 7 * 864e5)));
 const popOK = () => !store.get('adele_subscribed') && !(+store.get('dd_pop') > Date.now());
@@ -219,7 +210,6 @@ addEventListener('scroll', function f() {
   }
 }, { passive: true });
 
-/* ---------- Scroll, accesibilidad y teclado ---------- */
 const prog = $('#ddProg'), top = $('#ddTop');
 addEventListener('scroll', () => {
   const m = document.documentElement.scrollHeight - innerHeight;
