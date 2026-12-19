@@ -1,21 +1,34 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daydreamers Awards</title>
+    <link rel="icon" type="image/jpeg" href="logotipo-2.jpeg">
+    <title>Daydreamers Awards 2027</title>
+    <meta name="description" content="Daydreamers Awards 2027: nominados, votaciones y noticias de la comunidad de fans de Adele. Proyecto sin fines de lucro.">
+    <link rel="canonical" href="https://adelefans540.github.io/DAYDREAMER-AWARDS/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Daydreamers Awards 2027">
+    <meta property="og:title" content="Daydreamers Awards 2027">
+    <meta property="og:description" content="Daydreamers Awards 2027: nominados, votaciones y noticias de la comunidad de fans de Adele. Proyecto sin fines de lucro.">
+    <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Daydreamers Awards 2027">
+    <meta name="twitter:description" content="Daydreamers Awards 2027: nominados, votaciones y noticias de la comunidad de fans de Adele. Proyecto sin fines de lucro.">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
     
-    <!-- FontAwesome Icons Library -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Classic Typography: Playfair Display for headings, Inter for body -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
  
-    <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
-            getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment
+            getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, getDoc
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
  
         const firebaseConfig = {
@@ -32,12 +45,24 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const appId = 'adele-fans-app';
+
+        // Clave de ImgBB: NO está en el código. Vive en Firestore, en un documento que solo
+        // puede leer una cuenta de administrador (ver reglas: awards_private).
+        let imgbbKeyCache = null;
+        window.getImgbbKey = async function () {
+            if (imgbbKeyCache) return imgbbKeyCache;
+            const snap = await getDoc(doc(db, 'artifacts', 'adele-fans-app', 'public', 'data', 'awards_private', 'imgbb'));
+            const key = snap.exists() ? snap.data().key : null;
+            if (!key) throw new Error('Clave de ImgBB no configurada');
+            return (imgbbKeyCache = key);
+        };
        
         window.fb = { db, appId, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, auth, signInWithEmailAndPassword };
         window.isAdmin = false; 
  
         signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
         
+        let cargasIniciadas = false;
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 if (!sessionStorage.getItem('pageVisited')) {
@@ -46,13 +71,29 @@
                     setDoc(statsRef, { views: increment(1) }, { merge: true }).catch(console.error);
                 }
  
-                cargarConfiguracionGlobal();
-                cargarNominados();
-                cargarColaboradores();
-                cargarNoticias();
+                if (!cargasIniciadas) {
+                    cargasIniciadas = true;
+                    cargarConfiguracionGlobal();
+                    cargarNominados();
+                    cargarColaboradores();
+                    cargarNoticias();
+                }
             }
         });
  
+        // Mismo ID que la página de mantenimiento (hash del correo): un correo no se puede registrar dos veces.
+        async function emailDocId(email) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        window.subscribeEmail = async (email, source) => {
+            const id = await emailDocId(email);
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers', id), {
+                email: email, fechaRegistro: new Date().toISOString(),
+                consentimiento: true, versionConsentimiento: 'v1-2026', source: source
+            });
+        };
+
         window.statsViews = 0;
         function cargarConfiguracionGlobal() {
             const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'awards_settings', 'config');
@@ -64,7 +105,7 @@
                     }
                     const statusBadge = document.getElementById('nom-status');
                     if (data.votacionesCerradas) {
-                        statusBadge.innerHTML = '<span style="color: #b33939; font-family: \'Inter\', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 1px; border: 1px solid #b33939; padding: 4px 8px; text-transform: uppercase;">VOTING CLOSED</span>';
+                        statusBadge.innerHTML = '<span style="color: #ff6b6b; font-family: \'Inter\', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 1px; border: 1px solid #ff6b6b; padding: 4px 8px; text-transform: uppercase;">VOTING CLOSED</span>';
                     } else {
                         statusBadge.innerHTML = '';
                     }
@@ -81,33 +122,35 @@
     </script>
  
     <style>
-        /* =========================================
-           CLASSIC GOLDEN THEME VARIABLES
-           ========================================= */
+       
         :root {
-            --primary-color: #d4af37; /* Classic Gold */
-            --primary-dark: #aa8c2c;
-            --primary-light: #f5eedc; 
-            
-            /* Light Theme (Ivory/Cream base) */
-            --bg-main: #fdfbf7; 
-            --bg-section-alt: #f4f0e6;
-            --text-main: #2c2820;
-            --text-muted: #5c5545;
-            --border-color: rgba(212, 175, 55, 0.4);
-            --card-bg: #ffffff;
-            --nav-bg: #fdfbf7;
+            --primary-color: #d8dee9;
+            --primary-dark: #7a869a;
+            --primary-light: #ffffff;
+            --accent-iridescent: linear-gradient(120deg, #ffffff 0%, #7dd3fc 25%, #e879f9 50%, #fbbf24 75%, #ffffff 100%);
+            --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
+
+            --bg-main: #f4f6f9;
+            --bg-section-alt: rgba(233, 237, 243, 0.72);
+            --text-main: #111318;
+            --text-muted: #374151;
+            --border-color: rgba(100, 116, 139, 0.35);
+            --card-bg: rgba(255, 255, 255, 0.82);
+            --nav-bg: rgba(244, 246, 249, 0.94);
+            --blend-black-bg: multiply;
+            --bg-layer-opacity: 0.24;
         }
  
         [data-theme="dark"] {
-            /* Dark Theme (Deep brownish-black base) */
-            --bg-main: #12100a;
-            --bg-section-alt: #1a1814;
-            --text-main: #e8e4d9;
-            --text-muted: #a39c87;
-            --border-color: rgba(212, 175, 55, 0.2);
-            --card-bg: #16140f;
-            --nav-bg: #12100a;
+            --bg-main: #050507;
+            --bg-section-alt: rgba(10, 12, 16, 0.75);
+            --text-main: #f3f4f6;
+            --text-muted: #cbd5e1;
+            --border-color: rgba(226, 232, 240, 0.24);
+            --card-bg: rgba(14, 17, 23, 0.78);
+            --nav-bg: rgba(5, 5, 7, 0.94);
+            --blend-black-bg: screen;
+            --bg-layer-opacity: 0.48;
         }
  
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -117,52 +160,127 @@
             line-height: 1.7;
             color: var(--text-main);
             background-color: var(--bg-main);
-            transition: background 0.3s, color 0.3s;
+            transition: background 0.35s ease, color 0.35s ease;
             overflow-x: hidden;
+            position: relative;
+        }
+
+        #single-page-bg {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('fondo.207-1.jpeg');
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            mix-blend-mode: var(--blend-black-bg);
+            opacity: var(--bg-layer-opacity);
+            pointer-events: none;
+            z-index: 0;
+            transition: background-image 0.55s ease, opacity 0.4s ease;
+        }
+
+        .top-bar, nav, header, section, footer, .marquee-container {
+            position: relative;
+            z-index: 1;
         }
 
         h1, h2, h3, h4, .playfair {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Cinzel', 'Playfair Display', serif;
             font-weight: 600;
-            color: var(--primary-color);
+            color: var(--text-main);
+            letter-spacing: 1.5px;
         }
  
-        /* Replaced glass-effect with a classic solid card style */
+        
         .glass-effect {
-            background-color: var(--card-bg);
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--border-color);
-            border-radius: 4px; /* Classic sharp edges */
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            transition: all 0.3s ease;
+            border-radius: 8px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-effect::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                rgba(125, 211, 252, 0.12) 45%,
+                rgba(232, 121, 249, 0.14) 55%,
+                transparent 100%
+            );
+            transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .glass-effect:hover {
+            transform: translateY(-7px) scale(1.012);
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42), 0 0 24px rgba(125, 211, 252, 0.18);
+        }
+
+        .glass-effect:hover::before {
+            left: 140%;
+        }
+
+        .glass-effect:active {
+            transform: translateY(-3px) scale(0.995);
         }
  
         .animate-up {
             opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: translateY(34px) scale(0.985);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .animate-up.visible { opacity: 1; transform: translateY(0); }
+        .animate-up.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
  
-        /* =========================================
-           SCROLLING MARQUEE (Classic Ticker)
-           ========================================= */
+      
         .marquee-container {
-            width: 100%; background: var(--primary-color); color: #12100a;
-            padding: 10px 0; overflow: hidden; position: relative; z-index: 1001;
-            border-bottom: 2px solid var(--primary-dark);
+            width: 100%;
+            background: linear-gradient(90deg, #0b0d12 0%, #1e293b 50%, #0b0d12 100%);
+            color: #f8fafc;
+            padding: 10px 0;
+            overflow: hidden;
+            z-index: 1001;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
         }
         .marquee-content {
-            white-space: nowrap; display: inline-block; font-weight: 600; font-size: 13px;
-            animation: marquee 25s linear infinite; text-transform: uppercase; letter-spacing: 2px;
+            white-space: nowrap;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 12.5px;
+            animation: marquee 25s linear infinite;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
             font-family: 'Inter', sans-serif;
+            background: var(--accent-iridescent);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
         @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
  
-        /* =========================================
-           LOADING ANIMATION
-           ========================================= */
+        
         #loader-wrapper {
-            position: fixed; inset: 0; background-color: var(--bg-main); z-index: 9999;
+            position: fixed; inset: 0; background-color: #050507; z-index: 9999;
             display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease, visibility 0.5s;
         }
         .loader { display: flex; margin: 0.25em 0; align-items: center; justify-content: center; position: relative;}
@@ -176,120 +294,245 @@
         @keyframes dashOffset { 0% { stroke-dashoffset: 365; } 100% { stroke-dashoffset: 5; } }
         @keyframes spin { 0% { rotate: 0deg; } 12.5%, 25% { rotate: 270deg; } 37.5%, 50% { rotate: 540deg; } 62.5%, 75% { rotate: 810deg; } 87.5%, 100% { rotate: 1080deg; } }
         .loader-text-adele {
-            position: absolute; font-size: 13px; font-weight: 600; color: var(--primary-color);
-            letter-spacing: 3px; z-index: 10; font-family: 'Playfair Display', serif;
+            position: absolute; font-size: 12px; font-weight: 700; color: #f8fafc;
+            letter-spacing: 3px; z-index: 10; font-family: 'Cinzel', serif;
         }
  
-        /* =========================================
-           TOP BAR AND NAVIGATION (Classic Header)
-           ========================================= */
+    
         .top-bar {
-            position: sticky; top: 0; height: 70px; display: flex; align-items: center;
-            justify-content: space-between; padding: 0 2rem; z-index: 1000;
-            background-color: var(--nav-bg); border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; height: 74px; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 1.75rem; z-index: 1000;
+            background-color: var(--nav-bg); backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
         }
-        .nav-logo-text {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.4rem; font-weight: 700; color: var(--primary-color);
-            text-transform: uppercase; letter-spacing: 2px; text-decoration: none;
+        .nav-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: transform 0.3s ease, filter 0.3s ease;
         }
-        .hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1002; }
-        .hamburger span { width: 28px; height: 2px; background-color: var(--primary-color); transition: 0.3s; }
+        .nav-brand-link:hover {
+            transform: scale(1.03);
+            filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.35));
+        }
+        .nav-logo-img {
+            height: 46px;
+            width: auto;
+            max-width: 190px;
+            object-fit: contain;
+            display: block;
+            mix-blend-mode: var(--blend-black-bg);
+        }
+        .hamburger { display: flex; flex-direction: column; gap: 5px; cursor: pointer; z-index: 1002; transition: transform 0.3s ease; }
+        .hamburger:hover { transform: scale(1.08); }
+        .hamburger span { width: 26px; height: 2px; background-color: var(--text-main); transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
         .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
         .hamburger.active span:nth-child(2) { opacity: 0; }
         .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
  
-        .controls { display: flex; gap: 1rem; z-index: 1002; align-items: center; }
+        .controls { display: flex; gap: 0.75rem; z-index: 1002; align-items: center; }
         .icon-btn {
-            background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color);
-            padding: 0.4rem 0.8rem; cursor: pointer; font-weight: 500; font-family: 'Inter', sans-serif;
-            border-radius: 2px; transition: 0.3s; font-size: 0.85rem; letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-main);
+            padding: 0.42rem 0.85rem; cursor: pointer; font-weight: 600; font-family: 'Inter', sans-serif;
+            border-radius: 4px; transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); font-size: 0.82rem; letter-spacing: 1px;
         }
-        .icon-btn:hover { background: var(--primary-color); color: var(--bg-main); }
+        .icon-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-main);
+            border-color: var(--text-main);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(125, 211, 252, 0.2);
+        }
  
         nav {
-            position: fixed; top: 0; left: -100%; width: 320px; max-width: 80%; height: 100vh;
-            display: flex; flex-direction: column; padding: 100px 2.5rem 2rem 2.5rem;
-            transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 999; gap: 1.5rem;
-            overflow-y: auto; background-color: var(--card-bg); border-right: 1px solid var(--border-color);
+            position: fixed; top: 0; left: -100%; width: 320px; max-width: 82%; height: 100vh;
+            display: flex; flex-direction: column; padding: 95px 2.2rem 2rem 2.2rem;
+            transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1); z-index: 999; gap: 1.35rem;
+            overflow-y: auto; background-color: var(--nav-bg); backdrop-filter: blur(16px);
+            border-right: 1px solid var(--border-color);
         }
-        nav.open { left: 0; box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
+        nav.open { left: 0; box-shadow: 12px 0 35px rgba(0,0,0,0.45); }
         nav a {
-            color: var(--text-main); text-decoration: none; font-weight: 400; font-family: 'Playfair Display', serif;
-            font-size: 1.1rem; letter-spacing: 1px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); 
-            transition: 0.2s; display: flex; align-items: center; gap: 12px;
+            color: var(--text-main); text-decoration: none; font-weight: 500; font-family: 'Cinzel', serif;
+            font-size: 1rem; letter-spacing: 1.2px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); 
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); display: flex; align-items: center; gap: 12px;
         }
-        nav a i { color: var(--primary-color); font-size: 0.9rem; }
-        nav a:hover { color: var(--primary-color); padding-left: 10px; }
+        nav a i { color: #7dd3fc; font-size: 0.9rem; transition: transform 0.28s ease; }
+        nav a:hover { color: #7dd3fc; padding-left: 10px; }
+        nav a:hover i { transform: scale(1.2); }
  
-        /* =========================================
-           STRUCTURE AND RESPONSIVE GRIDS
-           ========================================= */
+        
         header { 
-            text-align: center; padding: 6rem 1rem 5rem; 
+            text-align: center;
+            padding: 5.5rem 1.25rem 4.5rem;
             border-bottom: 1px solid var(--border-color);
-            background-color: var(--bg-main);
+            background: radial-gradient(circle at 50% 25%, rgba(125, 211, 252, 0.14), transparent 62%),
+                        radial-gradient(circle at 85% 15%, rgba(232, 121, 249, 0.12), transparent 45%),
+                        transparent;
+            overflow: hidden;
         }
-        .logo-principal { 
-            max-width: 220px; width: 100%; height: auto; margin-bottom: 2rem; 
-            border: 4px solid var(--border-color); padding: 5px; background: var(--card-bg);
-            border-radius: 2px; /* Classic sharp frame */
+
+        .hero-inner { position: relative; z-index: 1; }
+
+        .logo-chrome-img {
+            max-width: 270px;
+            width: 76%;
+            height: auto;
+            margin: 0 auto 1.2rem;
+            display: block;
+            mix-blend-mode: var(--blend-black-bg);
+            filter: drop-shadow(0 6px 24px rgba(125, 211, 252, 0.25));
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
         }
+        .logo-chrome-img:hover {
+            transform: scale(1.04);
+            filter: drop-shadow(0 10px 30px rgba(232, 121, 249, 0.32));
+        }
+
+        .edition-badge-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 0.75rem auto 1.8rem;
+            max-width: 420px;
+        }
+        .edition-badge-line span.line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), rgba(255,255,255,0.6), var(--border-color), transparent);
+        }
+        .edition-year {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 0.45em;
+            padding-left: 0.45em;
+            color: var(--text-main);
+        }
+
         header h1 { 
-            font-size: clamp(2.2rem, 5vw, 3.5rem); color: var(--primary-color); 
-            margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 3px;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            background: var(--chrome-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
         header p { 
-            font-size: 1.05rem; max-width: 750px; margin: 0 auto; 
-            color: var(--text-muted); font-weight: 300; line-height: 1.8; 
-            font-family: 'Inter', serif;
+            font-size: 1.02rem;
+            max-width: 740px;
+            margin: 0 auto;
+            color: var(--text-muted);
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        .hero-poster-showcase {
+            margin-top: 2.5rem;
+            display: flex;
+            justify-content: center;
+        }
+        .poster-frame {
+            max-width: 320px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            padding: 8px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+        .poster-frame:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(125, 211, 252, 0.2);
+        }
+        .poster-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 5px;
+            mix-blend-mode: var(--blend-black-bg);
+        }
+        .poster-caption {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
         }
  
         section { padding: 4.5rem 1.5rem; }
-        section:nth-child(even) { background-color: var(--bg-section-alt); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
-        .container { max-width: 1100px; margin: 0 auto; }
+        section:nth-of-type(even) {
+            background-color: var(--bg-section-alt);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .container { max-width: 1120px; margin: 0 auto; }
 
         h2.section-title { 
-            font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--text-main); margin-bottom: 3rem; 
-            text-align: left; /* Classic editorial alignment */
-            border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;
+            font-size: clamp(1.65rem, 3.8vw, 2.25rem);
+            color: var(--text-main);
+            margin-bottom: 2.8rem;
+            text-align: left;
+            border-bottom: 2px solid #7dd3fc;
+            padding-bottom: 10px;
             display: inline-block;
+            transition: letter-spacing 0.3s ease;
+        }
+        h2.section-title:hover {
+            letter-spacing: 2.2px;
         }
  
         .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
         
-        .historia-item, .categoria-card { padding: 2rem; transition: transform 0.3s; }
-        .historia-item:hover, .categoria-card:hover { transform: translateY(-3px); border-color: var(--primary-color); }
-        .historia-item h3, .categoria-card h3 { color: var(--primary-color); margin-bottom: 1.2rem; font-size: 1.4rem;}
-        .historia-item p, .categoria-card p { color: var(--text-muted); font-weight: 300; font-size: 0.95rem; line-height: 1.6;}
+        .historia-item, .categoria-card { padding: 2rem; }
+        .historia-item h3, .categoria-card h3 { color: #7dd3fc; margin-bottom: 1.1rem; font-size: 1.3rem; transition: color 0.3s ease; }
+        .historia-item:hover h3, .categoria-card:hover h3 { color: #e879f9; }
+        .historia-item p, .categoria-card p { color: var(--text-muted); font-weight: 300; font-size: 0.95rem; line-height: 1.65; }
         
-        .categoria-card { border-top: 4px solid var(--primary-color); }
+        .categoria-card { border-top: 3px solid #7dd3fc; }
  
-        /* =========================================
-           NEWS AND ANNOUNCEMENTS (Classic Grid)
-           ========================================= */
+       
         .news-card {
             display: flex; flex-direction: column; position: relative;
-            background: var(--card-bg); border-radius: 2px; border: 1px solid var(--border-color);
-            transition: 0.3s; height: 100%;
+            background: var(--card-bg); backdrop-filter: blur(12px);
+            border-radius: 8px; border: 1px solid var(--border-color);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.38s ease,
+                        box-shadow 0.38s ease;
+            height: 100%; overflow: hidden;
         }
-        .news-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
-        .news-img { width: 100%; height: 240px; object-fit: cover; border-bottom: 1px solid var(--border-color); }
+        .news-card:hover {
+            transform: translateY(-7px) scale(1.012);
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4), 0 0 22px rgba(125, 211, 252, 0.16);
+        }
+        .news-img {
+            width: 100%; height: 240px; object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+            mix-blend-mode: var(--blend-black-bg);
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .news-card:hover .news-img { transform: scale(1.04); }
         .news-content { padding: 1.8rem; display: flex; flex-direction: column; flex-grow: 1; }
-        .news-content h3 { font-size: 1.35rem; color: var(--text-main); margin-bottom: 0.8rem; line-height: 1.3;}
-        .news-date { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-bottom: 1.2rem; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; display: inline-block;}
-        .news-desc { font-size: 0.95rem; color: var(--text-muted); flex-grow: 1; margin-bottom: 1.5rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word;}
+        .news-content h3 { font-size: 1.3rem; color: var(--text-main); margin-bottom: 0.8rem; line-height: 1.35; }
+        .news-date { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-bottom: 1.1rem; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; display: inline-block; }
+        .news-desc { font-size: 0.95rem; color: var(--text-muted); flex-grow: 1; margin-bottom: 1.5rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
         
         .admin-controls-news { display: flex; gap: 10px; margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border-color); }
-        .btn-edit, .btn-delete { flex: 1; padding: 8px; border: 1px solid transparent; border-radius: 2px; font-family: 'Inter', sans-serif; font-weight: 500; cursor: pointer; transition: 0.3s; color: white; font-size: 0.85rem;}
-        .btn-edit { background: #4a90e2; }
-        .btn-edit:hover { background: #357abd; }
-        .btn-delete { background: #b33939; }
-        .btn-delete:hover { background: #8c2a2a; }
+        .btn-edit, .btn-delete { flex: 1; padding: 8px; border: 1px solid transparent; border-radius: 4px; font-family: 'Inter', sans-serif; font-weight: 500; cursor: pointer; transition: 0.25s; color: white; font-size: 0.85rem; }
+        .btn-edit { background: #3b82f6; }
+        .btn-edit:hover { background: #2563eb; transform: translateY(-2px); }
+        .btn-delete { background: #b91c1c; }
+        .btn-delete:hover { background: #991b1b; transform: translateY(-2px); }
  
-        /* =========================================
-           NOMINEES CAROUSEL
-           ========================================= */
+   
         .carousel-container {
             display: flex; overflow-x: auto; gap: 2rem; padding: 1rem 5px 2rem 5px;
             scroll-behavior: auto; -ms-overflow-style: none; scrollbar-width: none;
@@ -297,135 +540,286 @@
         .carousel-container::-webkit-scrollbar { display: none; }
         .carousel-container .card-base { min-width: 280px; flex-shrink: 0; padding: 2.5rem 1.5rem; }
  
-        /* =========================================
-           AWARD AND OTHER CARDS
-           ========================================= */
-        .seccion-galardon { padding: 4rem 2rem; margin: 3rem auto; max-width: 1100px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); }
-        .galardon-content { display: flex; align-items: center; justify-content: center; gap: 4rem; flex-wrap: wrap; }
-        .galardon-texto { flex: 1; min-width: 300px; }
-        .galardon-texto h2 { color: var(--primary-color); text-align: left; margin-bottom: 1.5rem; font-size: 2.2rem;}
-        .galardon-texto p { color: var(--text-muted); font-weight: 300; font-size: 1.05rem; line-height: 1.8;}
-        .imagen-premio { flex: 1; min-width: 280px; display: flex; justify-content: center; }
-        .imagen-premio img { max-width: 100%; height: auto; mix-blend-mode: multiply; border: 1px solid var(--border-color); padding: 10px; }
-        [data-theme="dark"] .imagen-premio img { mix-blend-mode: screen; filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.2)); }
+        .seccion-galardon {
+            position: relative;
+            padding: 4rem 2.25rem;
+            margin: 1.5rem auto;
+            max-width: 1120px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.4s ease,
+                        box-shadow 0.4s ease;
+        }
+        .seccion-galardon:hover {
+            border-color: rgba(125, 211, 252, 0.65);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 28px rgba(125, 211, 252, 0.16);
+        }
+
+        .seccion-galardon::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('skayfall.jpeg');
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            mix-blend-mode: var(--blend-black-bg);
+            opacity: 0.42;
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        }
+        .seccion-galardon:hover::before {
+            transform: scale(1.03);
+            opacity: 0.52;
+        }
+
+        .seccion-galardon::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(5, 5, 7, 0.72) 0%, rgba(5, 5, 7, 0.42) 55%, rgba(5, 5, 7, 0.62) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        :root:not([data-theme="dark"]) .seccion-galardon::after {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 55%, rgba(255, 255, 255, 0.72) 100%);
+        }
+
+        .galardon-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3.5rem;
+            flex-wrap: wrap;
+        }
+        .galardon-texto { flex: 1.2; min-width: 300px; }
+        .galardon-texto h2 { color: var(--text-main); text-align: left; margin-bottom: 1.25rem; font-size: 2.05rem; }
+        .galardon-texto p { color: var(--text-main); font-weight: 400; font-size: 1.04rem; line-height: 1.82; opacity: 0.95; }
+
+        .imagen-premio {
+            flex: 0.95;
+            min-width: 270px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+        }
+        .trophy-showcase-box {
+            width: 100%;
+            max-width: 330px;
+            border-radius: 10px;
+            padding: 12px;
+            background: transparent;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+        }
+        .trophy-showcase-box:hover {
+            transform: translateY(-8px) scale(1.03);
+            filter: drop-shadow(0 14px 28px rgba(125, 211, 252, 0.35));
+        }
+        .trophy-showcase-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            mix-blend-mode: var(--blend-black-bg);
+            filter: contrast(1.12);
+        }
+        .skyfall-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            color: #7dd3fc;
+            font-weight: 600;
+            text-align: center;
+        }
  
-        .card-base { padding: 2rem; text-align: center; transition: 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
-        .card-base:hover { border-color: var(--primary-color); }
-        .avatar-img { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-color); margin-bottom: 1.5rem; padding: 3px; }
-        .card-name { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main); }
+        .card-base { padding: 2rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+        .avatar-img {
+            width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+            border: 2px solid #7dd3fc; margin-bottom: 1.5rem; padding: 3px;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+        }
+        .card-base:hover .avatar-img {
+            transform: scale(1.07) rotate(2deg);
+            border-color: #e879f9;
+        }
+        .card-name { font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-main); }
         .card-meta { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
         
         .btn-action {
-            background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); text-decoration: none; padding: 12px 24px;
-            border-radius: 2px; font-weight: 500; font-family: 'Inter', sans-serif; transition: 0.3s; display: inline-block; width: 100%; text-align: center; cursor: pointer; margin-top: auto;
-            text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+            margin-top: auto;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-size: 0.82rem;
         }
-        .btn-action:hover { background: var(--primary-color); color: var(--bg-main); }
+        .btn-action:hover {
+            background: var(--accent-iridescent);
+            color: #050507;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(125, 211, 252, 0.28);
+        }
+        .btn-action:active {
+            transform: translateY(0);
+        }
         .btn-action i { margin-right: 5px; }
  
-        .estado-vacio { text-align: center; padding: 4rem; color: var(--text-muted); font-style: italic; width: 100%; font-family: 'Playfair Display', serif; font-size: 1.2rem;}
+        .estado-vacio { text-align: center; padding: 4rem; color: var(--text-muted); font-style: italic; width: 100%; font-family: 'Playfair Display', serif; font-size: 1.2rem; }
  
-        /* =========================================
-           SUBSCRIPTION POPUP
-           ========================================= */
         .popup {
             position: relative; width: 100%; max-width: 400px; height: fit-content;
-            background: var(--card-bg); border-radius: 2px; padding: 35px 25px;
-            box-shadow: 0px 15px 40px rgba(0, 0, 0, 0.1); border: 2px solid var(--primary-color);
+            background: var(--card-bg); backdrop-filter: blur(14px);
+            border-radius: 8px; padding: 35px 25px;
+            box-shadow: 0px 18px 45px rgba(0, 0, 0, 0.55); border: 1px solid var(--border-color);
         }
         .form { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
         .icon {
             display: flex; align-items: center; justify-content: center; width: 70px; height: 70px;
             background: var(--bg-section-alt); border-radius: 50%; border: 1px solid var(--border-color);
+            transition: transform 0.35s ease;
         }
+        .popup:hover .icon { transform: scale(1.06); }
         .note { display: flex; flex-direction: column; gap: 8px; }
-        .note .title { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.4rem; color: var(--text-main); }
+        .note .title { font-family: 'Cinzel', 'Playfair Display', serif; font-weight: 700; font-size: 1.35rem; color: var(--text-main); }
         .note .subtitle { font-weight: 300; font-size: 0.9rem; color: var(--text-muted); }
         
         .input_field {
-            width: 100%; height: 45px; padding: 0 15px; border-radius: 2px; outline: none;
+            width: 100%; height: 45px; padding: 0 15px; border-radius: 4px; outline: none;
             border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-main);
             transition: all 0.3s; font-family: inherit; font-size: 0.95rem; text-align: center;
         }
-        .input_field:focus { border-color: var(--primary-color); }
+        .input_field:focus { border-color: #7dd3fc; box-shadow: 0 0 12px rgba(125, 211, 252, 0.25); }
         
         .form button.submit {
             display: flex; justify-content: center; align-items: center; width: 100%; height: 45px;
-            background: var(--primary-color); border-radius: 2px; border: 0; font-family: 'Inter', sans-serif;
-            font-weight: 600; font-size: 0.95rem; color: #fff; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            background: var(--accent-iridescent); border-radius: 4px; border: 0; font-family: 'Inter', sans-serif;
+            font-weight: 700; font-size: 0.92rem; color: #050507; cursor: pointer; transition: all 0.3s ease;
+            text-transform: uppercase; letter-spacing: 1.2px;
         }
-        .form button.submit:hover { background: var(--primary-dark); }
+        .form button.submit:hover { opacity: 0.94; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(125, 211, 252, 0.25); }
  
-        /* =========================================
-           ADMIN AND MODALS
-           ========================================= */
+    
         .admin-btn {
-            position: fixed; bottom: 30px; left: 30px; width: 45px; height: 45px;
-            background: var(--card-bg); color: var(--primary-color); border: 1px solid var(--primary-color);
-            border-radius: 2px; display: flex; justify-content: center; align-items: center; font-size: 18px;
-            cursor: pointer; z-index: 1500; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: fixed; bottom: 28px; left: 28px; width: 45px; height: 45px;
+            background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color);
+            border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 17px;
+            cursor: pointer; z-index: 1500; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 6px 16px rgba(0,0,0,0.35);
         }
-        .admin-btn:hover { background: var(--primary-color); color: var(--bg-main); }
+        .admin-btn:hover { background: var(--text-main); color: var(--bg-main); transform: translateY(-3px) scale(1.06); }
  
         .custom-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(18, 16, 10, 0.85); display: none;
+            background: rgba(5, 5, 7, 0.85); backdrop-filter: blur(6px); display: none;
             justify-content: center; align-items: center; z-index: 2500; padding: 15px; opacity: 0; transition: opacity 0.3s;
         }
         .custom-overlay.active { display: flex; opacity: 1; }
         
-        .custom-modal { width: 100%; max-width: 500px; padding: 2.5rem; text-align: left; max-height: 90vh; overflow-y: auto; background: var(--card-bg); border: 1px solid var(--primary-color); border-radius: 2px;}
-        .modal-title { color: var(--primary-color); margin-bottom: 1.5rem; font-size: 1.6rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;}
+        .custom-modal { width: 100%; max-width: 500px; padding: 2.5rem; text-align: left; max-height: 90vh; overflow-y: auto; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; }
+        .modal-title { color: var(--text-main); margin-bottom: 1.5rem; font-size: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
         
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
         .form-group input, .form-group textarea {
-            width: 100%; padding: 12px; border-radius: 2px; background: var(--bg-main);
+            width: 100%; padding: 12px; border-radius: 4px; background: var(--bg-main);
             border: 1px solid var(--border-color); color: var(--text-main); outline: none; font-family: inherit; font-size: 14px;
+            transition: border-color 0.25s ease;
         }
-        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary-color); }
+        .form-group input:focus, .form-group textarea:focus { border-color: #7dd3fc; }
         .form-group textarea { resize: vertical; min-height: 120px; }
  
         .admin-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-        .admin-stats { background: var(--bg-section-alt); padding: 20px; border-radius: 2px; border: 1px solid var(--border-color); margin-bottom: 20px; text-align: center; }
+        .admin-stats { background: var(--bg-section-alt); padding: 20px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 20px; text-align: center; }
  
         .btn-modal {
-            background: var(--primary-color); color: #fff; border: none; padding: 12px; width: 100%;
-            font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; font-family: 'Inter', sans-serif;
-            border-radius: 2px; cursor: pointer; transition: 0.3s; margin-top: 10px;
+            background: var(--text-main); color: var(--bg-main); border: none; padding: 12px; width: 100%;
+            font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; font-family: 'Inter', sans-serif;
+            border-radius: 4px; cursor: pointer; transition: all 0.25s ease; margin-top: 10px;
         }
-        .btn-modal.cancel { background: transparent; color: var(--text-main); border: 1px solid var(--text-muted); }
-        .btn-modal:hover { background: var(--primary-dark); color: #fff; }
-        .btn-modal.cancel:hover { background: var(--bg-section-alt); color: var(--text-main); }
+        .btn-modal.cancel { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-modal:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-modal.cancel:hover { background: var(--bg-section-alt); }
  
-        #loaderAdmin { display: none; margin-top: 10px; color: var(--primary-color); font-size: 14px; font-weight: bold; text-align: center;}
+        #loaderAdmin { display: none; margin-top: 10px; color: #7dd3fc; font-size: 14px; font-weight: bold; text-align: center; }
  
-        /* =========================================
-           FOOTER
-           ========================================= */
-        footer { padding: 4rem 2rem 2rem; text-align: center; border-top: 1px solid var(--border-color); background-color: var(--card-bg); }
-        .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--primary-color); margin-bottom: 1.5rem; display: inline-block; }
+        
+        footer {
+            position: relative;
+            padding: 4.5rem 2rem 3rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-main);
+            background-image: url('fondo.2027-4.jpeg');
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            overflow: hidden;
+        }
+        footer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 5, 7, 0.58);
+            pointer-events: none;
+            z-index: 0;
+        }
+        :root:not([data-theme="dark"]) footer::before {
+            background: rgba(244, 246, 249, 0.72);
+        }
+        .footer-inner {
+            position: relative;
+            z-index: 1;
+            padding: 1.75rem;
+            border-radius: 10px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .footer-logo { font-family: 'Cinzel', serif; font-size: 1.4rem; color: var(--text-main); margin-bottom: 1.15rem; display: inline-block; letter-spacing: 2px; }
         .footer-icons { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; }
-        .footer-icons a { color: var(--text-muted); font-size: 1.5rem; transition: 0.3s; }
-        .footer-icons a:hover { color: var(--primary-color); transform: translateY(-3px); }
-        .footer-text { font-size: 0.9rem; color: var(--text-main); font-weight: 500; margin-bottom: 10px; letter-spacing: 1px;}
+        .footer-icons a { color: var(--text-muted); font-size: 1.5rem; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease; }
+        .footer-icons a:hover { color: #7dd3fc; transform: translateY(-4px) scale(1.15); }
+        .footer-text { font-size: 0.9rem; color: var(--text-main); font-weight: 500; margin-bottom: 10px; letter-spacing: 1px; }
         .footer-disclaimer { font-size: 0.75rem; color: var(--text-muted); max-width: 650px; margin: 0 auto 20px auto; line-height: 1.6; }
-        .footer-legal { display: flex; justify-content: center; gap: 25px; font-size: 0.8rem; border-top: 1px solid var(--border-color); padding-top: 20px; max-width: 400px; margin: 0 auto;}
-        .footer-legal a { color: var(--text-muted); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
-        .footer-legal a:hover { color: var(--primary-color); }
+        .footer-legal { display: flex; justify-content: center; gap: 25px; font-size: 0.8rem; border-top: 1px solid var(--border-color); padding-top: 20px; max-width: 400px; margin: 0 auto; }
+        .footer-legal a { color: var(--text-muted); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s ease; }
+        .footer-legal a:hover { color: #7dd3fc; }
     </style>
 </head>
 <body>
+
+    <div id="single-page-bg" aria-hidden="true"></div>
  
-    <!-- Load Animation -->
     <div id="loader-wrapper">
         <div class="loader">
             <span class="loader-text-adele">ADELE</span>
             <svg height="0" width="0" viewBox="0 0 64 64" class="absolute">
                 <defs xmlns="http://www.w3.org/2000/svg">
-                    <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="b"><stop stop-color="#d4af37"></stop><stop stop-color="#fff" offset="1"></stop></linearGradient>
-                    <linearGradient gradientUnits="userSpaceOnUse" y2="0" x2="0" y1="64" x1="0" id="c"><stop stop-color="#aa8c2c"></stop><stop stop-color="#fff" offset="1"></stop><animateTransform repeatCount="indefinite" keySplines=".42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1" keyTimes="0; 0.125; 0.25; 0.375; 0.5; 0.625; 0.75; 0.875; 1" dur="8s" values="0 32 32;-270 32 32;-270 32 32;-540 32 32;-540 32 32;-810 32 32;-810 32 32;-1080 32 32;-1080 32 32" type="rotate" attributeName="gradientTransform"></animateTransform></linearGradient>
-                    <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="d"><stop stop-color="#d4af37"></stop><stop stop-color="#eebb44" offset="1"></stop></linearGradient>
+                    <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="b"><stop stop-color="#e2e8f0"></stop><stop stop-color="#7dd3fc" offset="1"></stop></linearGradient>
+                    <linearGradient gradientUnits="userSpaceOnUse" y2="0" x2="0" y1="64" x1="0" id="c"><stop stop-color="#7dd3fc"></stop><stop stop-color="#e879f9" offset="1"></stop><animateTransform repeatCount="indefinite" keySplines=".42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1" keyTimes="0; 0.125; 0.25; 0.375; 0.5; 0.625; 0.75; 0.875; 1" dur="8s" values="0 32 32;-270 32 32;-270 32 32;-540 32 32;-540 32 32;-810 32 32;-810 32 32;-1080 32 32;-1080 32 32" type="rotate" attributeName="gradientTransform"></animateTransform></linearGradient>
+                    <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="d"><stop stop-color="#e2e8f0"></stop><stop stop-color="#e879f9" offset="1"></stop></linearGradient>
                 </defs>
             </svg>
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 64 64" height="64" width="64" class="inline-block"><path stroke-linejoin="round" stroke-linecap="round" stroke-width="8" stroke="url(#b)" d="M 54.722656,3.9726563 A 2.0002,2.0002 0 0 0 54.941406,4 h 5.007813 C 58.955121,17.046124 49.099667,27.677057 36.121094,29.580078 a 2.0002,2.0002 0 0 0 -1.708985,1.978516 V 60 H 29.587891 V 31.558594 A 2.0002,2.0002 0 0 0 27.878906,29.580078 C 14.900333,27.677057 5.0448787,17.046124 4.0507812,4 H 9.28125 c 1.231666,11.63657 10.984383,20.554048 22.6875,20.734375 a 2.0002,2.0002 0 0 0 0.02344,0 c 11.806958,0.04283 21.70649,-9.003371 22.730469,-20.7617187 z" class="dash" pathLength="360"></path></svg>
@@ -435,26 +829,26 @@
         </div>
     </div>
  
-    <!-- Scrolling Text Marquee -->
     <div class="marquee-container" id="topMarquee">
-        <div class="marquee-content" id="marqueeText">Welcome to Daydreamers Awards! Support your favorite communities today.</div>
+        <div class="marquee-content" id="marqueeText">Welcome to Daydreamers Awards 2027! Celebrating Passion & Dedication.</div>
     </div>
  
-    <!-- Top Bar & Nav -->
     <div class="top-bar">
         <div class="hamburger" id="hamburger">
             <span></span><span></span><span></span>
         </div>
-        <a href="#inicio" class="nav-logo-text">Daydreamers</a>
+        <a href="#inicio" class="nav-brand-link" aria-label="Daydreamers Home">
+            <img src="logotipo-2.jpeg" alt="Daydreamers" class="nav-logo-img">
+        </a>
         <div class="controls">
             <button class="icon-btn" id="lang-btn" onclick="toggleLang()">ES</button>
-            <button class="icon-btn" onclick="toggleTheme()"><i class="fas fa-moon" id="theme-icon"></i></button>
+            <button class="icon-btn" onclick="toggleTheme()"><i class="fas fa-sun" id="theme-icon"></i></button>
         </div>
     </div>
  
     <nav id="sidebar">
-        <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
-            <h2 class="playfair" style="font-size: 1.5rem; text-align: left; margin: 0;">Menu</h2>
+        <div style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h2 class="playfair" style="font-size: 1.35rem; text-align: left; margin: 0;">Menu</h2>
         </div>
         <a href="#inicio" data-i18n="nav_inicio" onclick="closeMenu()"><i class="fas fa-home"></i> Home</a>
         <a href="#noticias" data-i18n="nav_noticias" onclick="closeMenu()"><i class="fas fa-newspaper"></i> News & Announcements</a>
@@ -466,16 +860,26 @@
         <a href="#colaboradores" data-i18n="nav_colaboradores" onclick="closeMenu()"><i class="fas fa-handshake"></i> Collaborators</a>
     </nav>
  
-    <!-- Hero / Header -->
     <header id="inicio" class="animate-up">
-        <div class="container">
-            <img src="icono.adele.jpeg" alt="Daydreamers Awards Logo" class="logo-principal">
+        <div class="container hero-inner">
+            <img src="logotipo.jpeg" alt="Daydreamers Awards Logo" class="logo-chrome-img">
+            <div class="edition-badge-line">
+                <span class="line"></span>
+                <span class="edition-year">2027</span>
+                <span class="line"></span>
+            </div>
             <h1 class="animate-up">Daydreamers Awards</h1>
             <p data-i18n="header_desc" class="animate-up">The Daydreamers Awards stand as the ultimate honor created by and for the global Adele fan community. Born from a profound admiration for her legacy, these awards pay tribute to the passion, creative brilliance, and unwavering commitment of our most outstanding members and content creators.</p>
+
+            <div class="hero-poster-showcase animate-up">
+                <div class="poster-frame">
+                    <img src="poster-2027.jpeg" alt="Daydreamers Awards 2027 Official Poster">
+                    <div class="poster-caption">2027 Edition • Celebrating Passion & Dedication</div>
+                </div>
+            </div>
         </div>
     </header>
  
-    <!-- NEWS AND ANNOUNCEMENTS SECTION -->
     <section id="noticias">
         <div class="container">
             <h2 data-i18n="noticias_titulo" class="section-title animate-up">News & Announcements</h2>
@@ -485,7 +889,6 @@
         </div>
     </section>
  
-    <!-- MANIFESTO SECTION -->
     <section id="manifiesto">
         <div class="container">
             <h2 data-i18n="mani_titulo" class="section-title animate-up">Daydreamers Awards Manifesto</h2>
@@ -506,7 +909,6 @@
         </div>
     </section>
  
-    <!-- CATEGORIES SECTION -->
     <section id="categorias">
         <div class="container">
             <h2 data-i18n="cat_titulo" class="section-title animate-up">Main Categories</h2>
@@ -527,8 +929,7 @@
         </div>
     </section>
  
-    <!-- AWARD SECTION -->
-    <section id="galardon" style="background-color: var(--bg-main);">
+    <section id="galardon">
         <div class="seccion-galardon animate-up">
             <div class="galardon-content">
                 <div class="galardon-texto">
@@ -536,13 +937,15 @@
                     <p data-i18n="galardon_desc">More than just a distinction, winning a Daydreamer Award represents the highest status of respect within the community: a recognition that validates time, dedication, and love for Adele's music, immortalizing the winner's name in fandom history.</p>
                 </div>
                 <div class="imagen-premio">
-                    <img src="premio-award.jpeg" alt="Daydreamer Award Statue">
+                    <div class="trophy-showcase-box">
+                        <img src="trofeo-daydreamer.jpg" alt="Daydreamers Trophy 2027">
+                    </div>
+                    <span class="skyfall-tag">Daydreamers Trophy • 2027 Edition</span>
                 </div>
             </div>
         </div>
     </section>
  
-    <!-- NOMINEES SECTION -->
     <section id="nominados">
         <div class="container" style="max-width: 1300px;">
             <h2 class="section-title animate-up">
@@ -556,7 +959,6 @@
         </div>
     </section>
  
-    <!-- COLLABORATORS SECTION -->
     <section id="colaboradores">
         <div class="container">
             <h2 data-i18n="colab_titulo" class="section-title animate-up">Award Collaborators</h2>
@@ -566,56 +968,57 @@
         </div>
     </section>
  
-    <!-- FOOTER -->
     <footer>
-        <div class="footer-logo">Daydreamers Awards</div>
-        <div class="footer-icons">
-            <a href="https://www.instagram.com/adele_fans540/"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.tiktok.com/@adele_fans542?is_from_webapp=1&sender_device=pc"><i class="fab fa-tiktok"></i></a>
-            <a href="https://www.facebook.com/Adele%20Daydreamer"><i class="fab fa-facebook"></i></a>
-        </div>
-        <p class="footer-text">2026 Daydreamers Awards. All rights reserved by the Adele community.</p>
-        <p class="footer-disclaimer">
-            This site is a non-profit project created by fans for the community. It is not officially affiliated with, sponsored by, or linked to Adele, XL Recordings, or Columbia Records.
-        </p>
-        <div class="footer-legal">
-            <a href="#" onclick="mostrarTerminos(event)">Terms and Conditions</a>
-            <a href="#" onclick="mostrarPrivacidad(event)">Privacy Policy</a>
+        <div class="footer-inner animate-up">
+            <div class="footer-logo">Daydreamers Awards</div>
+            <div class="footer-icons">
+                <a href="https://www.instagram.com/adele_fans540/"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@adele_fans542?is_from_webapp=1&sender_device=pc"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.facebook.com/Adele%20Daydreamer"><i class="fab fa-facebook"></i></a>
+            </div>
+            <p class="footer-text">2027 Daydreamers Awards. All rights reserved by the Adele community.</p>
+            <p class="footer-disclaimer">
+                This site is a non-profit project created by fans for the community. It is not officially affiliated with, sponsored by, or linked to Adele, XL Recordings, or Columbia Records.
+            </p>
+            <div class="footer-legal">
+                <a href="#" onclick="mostrarTerminos(event)">Terms and Conditions</a>
+                <a href="#" onclick="mostrarPrivacidad(event)">Privacy Policy</a>
+            </div>
         </div>
     </footer>
  
-    <!-- ADMIN BUTTON -->
     <div class="admin-btn" onclick="pedirPasswordAdmin()" title="Admin Panel">
         <i class="fas fa-key"></i>
     </div>
  
-    <!-- ALERT MODAL -->
     <div class="custom-overlay" id="alertOverlay" style="z-index: 3000;">
         <div class="custom-modal" id="alertContent"></div>
     </div>
 
-    <!-- ADMIN MODAL -->
     <div class="custom-overlay" id="adminModalOverlay" style="z-index: 2800;">
         <div class="custom-modal" id="adminModalContent"></div>
     </div>
  
-    <!-- SUBSCRIPTION POPUP -->
     <div class="custom-overlay" id="popupOverlay" style="z-index: 2000;">
         <div class="popup">
             <form class="form" id="subscribeForm">
                 <div class="icon">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 34 34" height="34" width="34">
-                        <path stroke-linejoin="round" stroke-width="2.5" stroke="var(--primary-color)" d="M7.08385 9.91666L5.3572 11.0677C4.11945 11.8929 3.50056 12.3055 3.16517 12.9347C2.82977 13.564 2.83226 14.3035 2.83722 15.7825C2.84322 17.5631 2.85976 19.3774 2.90559 21.2133C3.01431 25.569 3.06868 27.7468 4.67008 29.3482C6.27148 30.9498 8.47873 31.0049 12.8932 31.1152C15.6396 31.1838 18.3616 31.1838 21.1078 31.1152C25.5224 31.0049 27.7296 30.9498 29.331 29.3482C30.9324 27.7468 30.9868 25.569 31.0954 21.2133C31.1413 19.3774 31.1578 17.5631 31.1639 15.7825C31.1688 14.3035 31.1712 13.564 30.8359 12.9347C30.5004 12.3055 29.8816 11.8929 28.6437 11.0677L26.9171 9.91666"></path>
-                        <path stroke-linejoin="round" stroke-width="2.5" stroke="var(--primary-color)" d="M2.83331 14.1667L12.6268 20.0427C14.7574 21.3211 15.8227 21.9603 17 21.9603C18.1772 21.9603 19.2426 21.3211 21.3732 20.0427L31.1666 14.1667"></path>
-                        <path stroke-width="2.5" stroke="var(--primary-color)" d="M7.08331 17V8.50001C7.08331 5.82872 7.08331 4.49307 7.91318 3.66321C8.74304 2.83334 10.0787 2.83334 12.75 2.83334H21.25C23.9212 2.83334 25.2569 2.83334 26.0868 3.66321C26.9166 4.49307 26.9166 5.82872 26.9166 8.50001V17"></path>
-                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" stroke="var(--primary-color)" d="M14.1667 14.1667H19.8334M14.1667 8.5H19.8334"></path>
+                        <path stroke-linejoin="round" stroke-width="2.5" stroke="#7dd3fc" d="M7.08385 9.91666L5.3572 11.0677C4.11945 11.8929 3.50056 12.3055 3.16517 12.9347C2.82977 13.564 2.83226 14.3035 2.83722 15.7825C2.84322 17.5631 2.85976 19.3774 2.90559 21.2133C3.01431 25.569 3.06868 27.7468 4.67008 29.3482C6.27148 30.9498 8.47873 31.0049 12.8932 31.1152C15.6396 31.1838 18.3616 31.1838 21.1078 31.1152C25.5224 31.0049 27.7296 30.9498 29.331 29.3482C30.9324 27.7468 30.9868 25.569 31.0954 21.2133C31.1413 19.3774 31.1578 17.5631 31.1639 15.7825C31.1688 14.3035 31.1712 13.564 30.8359 12.9347C30.5004 12.3055 29.8816 11.8929 28.6437 11.0677L26.9171 9.91666"></path>
+                        <path stroke-linejoin="round" stroke-width="2.5" stroke="#7dd3fc" d="M2.83331 14.1667L12.6268 20.0427C14.7574 21.3211 15.8227 21.9603 17 21.9603C18.1772 21.9603 19.2426 21.3211 21.3732 20.0427L31.1666 14.1667"></path>
+                        <path stroke-width="2.5" stroke="#e879f9" d="M7.08331 17V8.50001C7.08331 5.82872 7.08331 4.49307 7.91318 3.66321C8.74304 2.83334 10.0787 2.83334 12.75 2.83334H21.25C23.9212 2.83334 25.2569 2.83334 26.0868 3.66321C26.9166 4.49307 26.9166 5.82872 26.9166 8.50001V17"></path>
+                        <path stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" stroke="#7dd3fc" d="M14.1667 14.1667H19.8334M14.1667 8.5H19.8334"></path>
                     </svg>
                 </div>
                 <div class="note">
-                    <label class="title" data-i18n="popup_title">Subscribe for <span style="color: var(--primary-color);">ADELE</span> updates</label>
+                    <label class="title" data-i18n="popup_title">Subscribe for <span style="color: #7dd3fc;">ADELE</span> updates</label>
                     <span class="subtitle" data-i18n="popup_desc">Subscribe to this newsletter so you don't miss out on the latest news and announcements.</span>
                 </div>
                 <input placeholder="Enter your e-mail" title="Enter your e-mail" name="email" type="email" class="input_field" id="subEmail" required>
+                <label style="display:flex;gap:8px;align-items:flex-start;text-align:left;font-size:0.78rem;color:var(--text-muted);max-width:100%;">
+                    <input type="checkbox" id="subConsent" style="margin-top:3px;flex:none;">
+                    <span data-i18n="consent_txt"></span>
+                </label>
                 <button type="submit" class="submit" id="btnSubscribe">Submit</button>
             </form>
             <button onclick="document.getElementById('popupOverlay').classList.remove('active')" style="position:absolute; top:15px; right:15px; background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size: 1.2rem;"><i class="fas fa-times"></i></button>
@@ -623,9 +1026,27 @@
     </div>
  
     <script>
-        const IMGBB_API_KEY = "f5567fb36a6232aae841ea9aac0ee139";
+        // La clave de ImgBB ya no está aquí: se obtiene con getImgbbKey() (módulo de Firebase).
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const bgImages = [
+            "url('fondo.207-1.jpeg')",
+            "url('fondo.2027-2.jpeg')",
+            "url('fondo.2027-3.jpeg')",
+            "url('Fondo.2027.jpeg')"
+        ];
+        window.addEventListener('scroll', () => {
+            const bgEl = document.getElementById('single-page-bg');
+            if (!bgEl) return;
+            const docHeight = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+            const ratio = Math.min(Math.max(window.scrollY / docHeight, 0), 0.999);
+            const index = Math.floor(ratio * bgImages.length);
+            if (bgEl.style.backgroundImage !== bgImages[index]) {
+                bgEl.style.backgroundImage = bgImages[index];
+            }
+        }, { passive: true });
  
-        // Initial Load Animation
         window.addEventListener('load', () => {
             setTimeout(() => {
                 const loader = document.getElementById('loader-wrapper');
@@ -633,18 +1054,15 @@
                 setTimeout(() => loader.style.visibility = 'hidden', 500);
             }, 1200); 
             
-            // Show Popup after 4 seconds
             setTimeout(() => {
                 if (!localStorage.getItem('adele_subscribed')) {
                     document.getElementById('popupOverlay').classList.add('active');
                 }
             }, 4000);
  
-            // Start Auto-Scroll for Nominees Carousel
             autoScrollCarousel();
         });
  
-        // Smooth Carousel Function
         function autoScrollCarousel() {
             const container = document.getElementById('contenedor-nominados');
             if(!container) return;
@@ -662,26 +1080,35 @@
         // Handle subscription
         document.getElementById('subscribeForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = document.getElementById('subEmail').value;
+            if (!document.getElementById('subConsent').checked) {
+                mostrarAlerta(translations[currentLang].consent_err, "fa-exclamation", "orange");
+                return;
+            }
+            const email = document.getElementById('subEmail').value.trim().toLowerCase();
             const btn = document.getElementById('btnSubscribe');
             btn.innerText = "Saving...";
             
             try {
-                const { db, appId, collection, addDoc } = window.fb;
-                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_subscribers'), {
-                    email: email, fechaRegistro: new Date().toISOString()
-                });
+                await window.subscribeEmail(email, 'portada');
                 localStorage.setItem('adele_subscribed', 'true');
                 document.getElementById('popupOverlay').classList.remove('active');
                 mostrarAlerta("Successful subscription! We'll keep you informed.", "fa-check-circle", "#4CAF50");
             } catch (err) {
+                if (err && err.code === 'permission-denied') {
+                    // Ya existe en la base: no se duplica
+                    localStorage.setItem('adele_subscribed', 'true');
+                    document.getElementById('popupOverlay').classList.remove('active');
+                    mostrarAlerta(currentLang === 'es' ? 'Este correo ya está suscrito.' : 'This email is already subscribed.', 'fa-info-circle', '#7dd3fc');
+                    btn.innerText = 'Submit';
+                    return;
+                }
                 console.error(err);
                 mostrarAlerta("Error saving email.", "fa-times", "#ff4444");
                 btn.innerText = "Submit";
             }
         });
  
-        function mostrarAlerta(mensaje, icono = "fa-info-circle", color = "var(--primary-color)") {
+        function mostrarAlerta(mensaje, icono = "fa-info-circle", color = "#7dd3fc") {
             const overlay = document.getElementById('alertOverlay');
             const content = document.getElementById('alertContent');
             content.style.maxWidth = '500px';
@@ -695,8 +1122,12 @@
         }
         
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
+            entries.forEach((entry, idx) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, (idx % 4) * 70);
+                }
             });
         }, { threshold: 0.1 });
         document.querySelectorAll('.animate-up').forEach((el) => observer.observe(el));
@@ -710,20 +1141,19 @@
             const html = document.documentElement;
             const icon = document.getElementById('theme-icon');
             if (html.getAttribute('data-theme') === 'light') {
-                html.setAttribute('data-theme', 'dark'); icon.classList.replace('fa-moon', 'fa-sun');
+                html.setAttribute('data-theme', 'dark'); icon?.classList.replace('fa-moon', 'fa-sun');
             } else {
-                html.setAttribute('data-theme', 'light'); icon.classList.replace('fa-sun', 'fa-moon');
+                html.setAttribute('data-theme', 'light'); icon?.classList.replace('fa-sun', 'fa-moon');
             }
         }
  
-        // ==========================================
-        // LANGUAGE SYSTEM
-        // ==========================================
+      
         let currentLang = 'en';
         const langBtn = document.getElementById('lang-btn');
         const translations = {
             es: {
-                nav_inicio: "Inicio", nav_noticias: "Noticias y Anuncios", nav_manifiesto: "Votaciones",
+                consent_txt: `Acepto recibir correos de Daydreamers Awards sobre la edición 2027 (votaciones, novedades y anuncios). Puedo pedir mi baja en cualquier momento a través de los canales oficiales de la comunidad. Consulta la <a href='#' onclick='mostrarPrivacidad(event)' style='text-decoration:underline;color:var(--accent-color);'>Política de Privacidad</a>.`, consent_err: `Debes aceptar recibir correos para suscribirte.`,
+            nav_inicio: "Inicio", nav_noticias: "Noticias y Anuncios", nav_manifiesto: "Votaciones",
                 nav_categorias: "Categorías", nav_galardon: "El Galardón", nav_nominados: "Nominados",
                 nav_colaboradores: "Colaboradores", noticias_titulo: "Noticias y Anuncios",
                 header_desc: "Los Daydreamers Awards constituyen la máxima distinción honorífica concebida por y para la comunidad global de fans de Adele. Nacidos de la admiración profunda hacia su legado, estos galardones rinden tributo a la pasión, la brillantez creativa y el compromiso incondicional de nuestros miembros y creadores más destacados.",
@@ -731,17 +1161,18 @@
                 mani_origen_desc: "Inspirados en \"Daydreamer\", la icónica canción que abre el álbum debut de Adele (19), estos premios celebran a quienes soñaron en grande y convirtieron su admiración por la artista en un punto de encuentro, arte y comunidad.",
                 mani_proposito_tit: "El Propósito", mani_proposito_desc: "Reconocer el trabajo incansable de los creadores de contenido, administradores de fanpages, editores, analistas musicales y miembros activos que mantienen vivo el legado cultural de Adele en todas las plataformas digitales.",
                 mani_logo_tit: "El Significado del Logo", mani_logo_desc: "La \"D\" monumental representa la unidad del fandom, mientras que el micrófono vintage en su centro evoca la esencia del canto y la voz. Las pequeñas siluetas integradas rinden honor a cada fan individual que apoya este proyecto.",
-                cat_titulo: "Categorías Principales", cat_1_tit: "Creador del Año (Content Creator of the Year)",
+                cat_titulo: "Categorías Principales", cat_1_tit: "Creador del Año",
                 cat_1_desc: "Otorgado al canal o cuenta que haya producido el mejor contenido visual, informativo o de análisis sobre la carrera de la artista.",
-                cat_2_tit: "Leyenda de la Comunidad (Hometown Glory Legend)", cat_2_desc: "Destinado al miembro más activo, solidario y dedicado dentro de las plataformas de la comunidad (TikTok, Instagram, grupos, etc).",
-                cat_3_tit: "Mejor Edición/Arte Fan (Chasing Pavements Creative Award)", cat_3_desc: "Dirigido a los diseñadores, editores de video y artistas gráficos que destacan por la calidad estética de sus creaciones inspiradas en Adele.",
+                cat_2_tit: "Mejor comunidad", cat_2_desc: "Destinado al miembro más activo, solidario y dedicado dentro de las plataformas de la comunidad (TikTok, Instagram, grupos, etc).",
+                cat_3_tit: "Creatividad del Año", cat_3_desc: "Dirigido a los diseñadores, editores de video y artistas gráficos que destacan por la calidad estética de sus creaciones inspiradas en Adele.",
                 galardon_titulo: "El Valor del Galardón", galardon_desc: "Más que una simple distinción, obtener un Daydreamer Award representa el máximo estatus de respeto dentro de la comunidad: un reconocimiento que valida el tiempo, la dedicación y el amor por la música de Adele, inmortalizando el nombre del ganador en la historia del fandom.",
                 nom_titulo: "Comunidades y Creadores Nominados", colab_titulo: "Colaboradores de los Premios",
-                popup_title: `Suscríbete a actualizaciones de <span style="color: var(--primary-color);">ADELE</span>`,
+                popup_title: `Suscríbete a actualizaciones de <span style="color: #7dd3fc;">ADELE</span>`,
                 popup_desc: "Suscríbete a nuestro boletín para no perderte las últimas noticias y anuncios de los premios."
             },
             en: {
-                nav_inicio: "Home", nav_noticias: "News & Announcements", nav_manifiesto: "Vote",
+                consent_txt: `I agree to receive emails from Daydreamers Awards about the 2027 edition (voting, news and announcements). I can unsubscribe at any time through the community's official channels. See the <a href='#' onclick='mostrarPrivacidad(event)' style='text-decoration:underline;color:var(--accent-color);'>Privacy Policy</a>.`, consent_err: `Please accept the email consent to subscribe.`,
+            nav_inicio: "Home", nav_noticias: "News & Announcements", nav_manifiesto: "Vote",
                 nav_categorias: "Categories", nav_galardon: "The Award", nav_nominados: "Nominees",
                 nav_colaboradores: "Collaborators", noticias_titulo: "News & Announcements",
                 header_desc: "The Daydreamers Awards stand as the ultimate honor created by and for the global Adele fan community. Born from a profound admiration for her legacy, these awards pay tribute to the passion, creative brilliance, and unwavering commitment of our most outstanding members and content creators.",
@@ -749,13 +1180,13 @@
                 mani_origen_desc: "Inspired by \"Daydreamer\", the iconic opening track from Adele's debut album (19), these awards celebrate those who dreamt big and turned their admiration for the artist into a meeting point, art, and community.",
                 mani_proposito_tit: "The Purpose", mani_proposito_desc: "To recognize the tireless work of content creators, fanpage administrators, editors, music analysts, and active members who keep Adele's cultural legacy alive across all digital platforms.",
                 mani_logo_tit: "The Meaning of the Logo", mani_logo_desc: "The monumental \"D\" represents the unity of the fandom, while the vintage microphone at its center evokes the essence of singing and voice. The small integrated silhouettes honor every individual fan who supports this project.",
-                cat_titulo: "Main Categories", cat_1_tit: "Content Creator of the Year",
+                cat_titulo: "Main Categories", cat_1_tit: "Creator of the Year",
                 cat_1_desc: "Awarded to the channel or account that has produced the best visual, informative, or analytical content about the artist's career.",
-                cat_2_tit: "Hometown Glory Legend", cat_2_desc: "Destined for the most active, supportive, and dedicated member within the community's platforms (TikTok, Instagram, fan groups, etc).",
-                cat_3_tit: "Chasing Pavements Creative Award", cat_3_desc: "Directed at designers, video editors, and graphic artists who stand out for the aesthetic quality of their Adele-inspired creations.",
+                cat_2_tit: "Best Community", cat_2_desc: "Destined for the most active, supportive, and dedicated member within the community's platforms (TikTok, Instagram, fan groups, etc).",
+                cat_3_tit: "Creativity of the Year", cat_3_desc: "Directed at designers, video editors, and graphic artists who stand out for the aesthetic quality of their Adele-inspired creations.",
                 galardon_titulo: "The Value of the Award", galardon_desc: "More than just a distinction, winning a Daydreamer Award represents the highest status of respect within the community: a recognition that validates time, dedication, and love for Adele's music, immortalizing the winner's name in fandom history.",
                 nom_titulo: "Nominated Communities and Creators", colab_titulo: "Award Collaborators",
-                popup_title: `Subscribe for <span style="color: var(--primary-color);">ADELE</span> updates`,
+                popup_title: `Subscribe for <span style="color: #7dd3fc;">ADELE</span> updates`,
                 popup_desc: "Subscribe to this newsletter so you don't miss out on the latest news and announcements."
             }
         };
@@ -779,9 +1210,7 @@
         window.addEventListener('load', () => aplicarIdioma());
         function toggleLang() { currentLang = currentLang === 'es' ? 'en' : 'es'; aplicarIdioma(); }
  
-        // ==========================================
-        // FIREBASE DATABASE READING
-        // ==========================================
+        
         function cargarNominados() {
             const { db, appId, collection, onSnapshot } = window.fb;
             const nomineesRef = collection(db, 'artifacts', appId, 'public', 'data', 'awards_nominees');
@@ -795,11 +1224,11 @@
                     const data = doc.data();
                     contenedor.innerHTML += `
                         <div class="card-base glass-effect">
-                            <img src="${data.imagenUrl}" alt="${data.nombre}" class="avatar-img" loading="lazy">
-                            <h3 class="card-name playfair">${data.nombre}</h3>
-                            <p class="card-meta">${data.categoria}</p>
+                            <img src="${esc(data.imagenUrl)}" alt="${esc(data.nombre)}" class="avatar-img" loading="lazy">
+                            <h3 class="card-name playfair">${esc(data.nombre)}</h3>
+                            <p class="card-meta">${esc(data.categoria)}</p>
                             <p class="card-meta" style="font-weight: 600; margin-top: 5px; color: var(--text-main);">
-                                <i class="fas fa-star" style="color:var(--primary-color);"></i> ${data.votos || 0} Votes
+                                <i class="fas fa-star" style="color:#7dd3fc;"></i> ${data.votos || 0} Votes
                             </p>
                             <a href="votaciones.html" class="btn-action">Vote / Details</a>
                         </div>`;
@@ -820,15 +1249,16 @@
                     const data = doc.data();
                     contenedor.innerHTML += `
                         <div class="card-base glass-effect">
-                            <img src="${data.imagenUrl}" alt="${data.nombre}" class="avatar-img">
-                            <h3 class="card-name playfair">${data.nombre}</h3>
+                            <img src="${esc(data.imagenUrl)}" alt="${esc(data.nombre)}" class="avatar-img">
+                            <h3 class="card-name playfair">${esc(data.nombre)}</h3>
                             <p class="card-meta">Official Collaborator</p>
-                            <a href="${data.enlace}" target="_blank" class="btn-action">Visit Page</a>
+                            <a href="${esc(data.enlace)}" target="_blank" class="btn-action">Visit Page</a>
                         </div>`;
                 });
             });
         }
  
+        const noticiasCache = {};
         function cargarNoticias() {
             const { db, appId, collection, onSnapshot, query, orderBy } = window.fb;
             const noticiasRef = query(collection(db, 'artifacts', appId, 'public', 'data', 'awards_noticias'), orderBy('fechaRegistro', 'desc'));
@@ -842,13 +1272,14 @@
                 snapshot.forEach(documento => {
                     const data = documento.data();
                     const id = documento.id;
-                    let btnHTML = data.enlace ? `<a href="${data.enlace}" target="_blank" class="btn-action" style="margin-bottom: 10px;">Read More</a>` : '';
+                    noticiasCache[id] = data;
+                    let btnHTML = data.enlace ? `<a href="${esc(data.enlace)}" target="_blank" class="btn-action" style="margin-bottom: 10px;">Read More</a>` : '';
                     
                     let adminControls = '';
                     if (window.isAdmin) {
                         adminControls = `
                             <div class="admin-controls-news">
-                                <button class="btn-edit" onclick="editarNoticia('${id}', '${data.titulo.replace(/'/g, "\\'")}', '${data.informacion.replace(/'/g, "\\'")}', '${data.enlace || ''}')"><i class="fas fa-edit"></i> Edit</button>
+                                <button class="btn-edit" onclick="editarNoticia('${id}')"><i class="fas fa-edit"></i> Edit</button>
                                 <button class="btn-delete" onclick="eliminarNoticia('${id}')"><i class="fas fa-trash"></i> Delete</button>
                             </div>
                         `;
@@ -856,11 +1287,11 @@
  
                     contenedor.innerHTML += `
                         <div class="news-card">
-                            <img src="${data.imagenUrl}" alt="News" class="news-img" loading="lazy">
+                            <img src="${esc(data.imagenUrl)}" alt="News" class="news-img" loading="lazy">
                             <div class="news-content">
-                                <h3 class="playfair">${data.titulo}</h3>
+                                <h3 class="playfair">${esc(data.titulo)}</h3>
                                 <p class="news-date">${new Date(data.fechaRegistro).toLocaleDateString()}</p>
-                                <p class="news-desc" translate="yes">${data.informacion}</p>
+                                <p class="news-desc" translate="yes">${esc(data.informacion)}</p>
                                 ${btnHTML}
                                 ${adminControls}
                             </div>
@@ -870,9 +1301,8 @@
             });
         }
  
-        // --- NEWS EDITING AND DELETION FUNCTIONS ---
         window.eliminarNoticia = async function(id) {
-            if(await window.ddConfirm("Are you sure you want to permanently delete this announcement?")) {
+            if(confirm("Are you sure you want to permanently delete this announcement?")) {
                 try {
                     const { db, appId, doc, deleteDoc } = window.fb;
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_noticias', id));
@@ -883,21 +1313,23 @@
             }
         }
  
-        window.editarNoticia = function(id, tituloActual, infoActual, enlaceActual) {
+        window.editarNoticia = function(id) {
+            const n = noticiasCache[id] || {};
+            const tituloActual = n.titulo || '', infoActual = n.informacion || '', enlaceActual = n.enlace || '';
             const adminContent = document.getElementById('adminModalContent');
             adminContent.innerHTML = `
                 <h3 class="modal-title playfair"><i class="fas fa-edit"></i> Edit News</h3>
                 <div class="form-group">
                     <label>Title</label>
-                    <input type="text" id="editNotiTitulo" value="${tituloActual}">
+                    <input type="text" id="editNotiTitulo" value="${esc(tituloActual)}">
                 </div>
                 <div class="form-group">
                     <label>Information</label>
-                    <textarea id="editNotiInfo">${infoActual}</textarea>
+                    <textarea id="editNotiInfo">${esc(infoActual)}</textarea>
                 </div>
                 <div class="form-group">
                     <label>Link</label>
-                    <input type="url" id="editNotiEnlace" value="${enlaceActual}">
+                    <input type="url" id="editNotiEnlace" value="${esc(enlaceActual)}">
                 </div>
                 <button class="btn-modal" onclick="guardarEdicionNoticia('${id}')">Save Changes</button>
                 <button class="btn-modal cancel" onclick="cerrarAdminModal()">Cancel</button>
@@ -921,35 +1353,24 @@
             }
         }
  
-        // --- ADMIN PANEL ---
         const adminOverlay = document.getElementById('adminModalOverlay');
         const adminContent = document.getElementById('adminModalContent');
         function cerrarAdminModal() { adminOverlay.classList.remove('active'); }
         adminOverlay.addEventListener('click', (e) => { if (e.target === adminOverlay) cerrarAdminModal(); });
  
         window.pedirPasswordAdmin = function() {
-            adminContent.innerHTML = `
-                <h3 class="modal-title playfair"><i class="fas fa-lock"></i> Admin Access</h3>
-                <p style="font-size: 14px; margin-bottom:20px; color:var(--text-muted); font-weight:500;">Panel for managing the site.</p>
-                <div class="form-group"><input type="password" id="adminPass" placeholder="Password..." onkeypress="if(event.key === 'Enter') verificarAdmin()"></div>
-                <button class="btn-modal" onclick="verificarAdmin()">Enter</button>
-                <button class="btn-modal cancel" onclick="cerrarAdminModal()">Cancel</button>
-            `;
+            window.mostrarLoginAdmin();
             adminOverlay.classList.add('active');
-        }
- 
-        window.verificarAdmin = function() {
-            // Contraseña fija eliminada: el acceso lo valida Firebase Auth (mejoras.js).
-            if (typeof window.pedirPasswordAdmin === 'function') return window.pedirPasswordAdmin();
-            ddNotify('Admin login unavailable');
-        }
- 
+        };
+        // La contraseña fija se eliminó: el acceso es con correo y contraseña de Firebase.
+        window.verificarAdmin = function() { window.procesarLogin(); };
+
         function mostrarMenuAdmin() {
             adminContent.innerHTML = `
                 <h3 class="modal-title playfair"><i class="fas fa-cogs"></i> Control Panel</h3>
                 
                 <div class="admin-stats">
-                    <i class="fas fa-eye" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+                    <i class="fas fa-eye" style="font-size: 1.5rem; color: #7dd3fc;"></i>
                     <h4 style="margin-top: 5px; font-family:'Inter', sans-serif; text-transform:uppercase; font-size:0.85rem; letter-spacing:1px;">Total Unique Site Views</h4>
                     <p style="font-size: 1.8rem; font-weight: 700; color:var(--text-main);">${window.statsViews}</p>
                 </div>
@@ -1009,7 +1430,7 @@
             const formData = new FormData(); formData.append('image', fileInput.files[0]);
  
             try {
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${await getImgbbKey()}`, { method: 'POST', body: formData });
                 const { data } = await res.json();
                 const { db, appId, collection, addDoc } = window.fb;
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_noticias'), {
@@ -1041,7 +1462,7 @@
             const loader = document.getElementById('loaderAdmin'); document.getElementById('btnGuardarColab').disabled = true; loader.style.display = 'block';
             const formData = new FormData(); formData.append('image', fileInput.files[0]);
             try {
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                const res = await fetch(`https://api.imgbb.com/1/upload?key=${await getImgbbKey()}`, { method: 'POST', body: formData });
                 const { data } = await res.json();
                 const { db, appId, collection, addDoc } = window.fb;
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_colaboradores'), { nombre, enlace, imagenUrl: data.url, fechaRegistro: new Date().toISOString() });
@@ -1049,9 +1470,7 @@
             } catch (e) { mostrarAlerta("Error", "fa-times", "red"); loader.style.display = 'none'; document.getElementById('btnGuardarColab').disabled = false; }
         }
  
-        // ==========================================
-        // VENTANAS EMERGENTES: TÉRMINOS Y PRIVACIDAD
-        // ==========================================
+        
         function mostrarTerminos(e) {
             if(e) e.preventDefault();
             const overlay = document.getElementById('alertOverlay');
@@ -1060,7 +1479,7 @@
             content.style.textAlign = 'left';
             
             content.innerHTML = `
-                <h3 class="playfair" style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Términos y Condiciones</h3>
+                <h3 class="playfair" style="color: var(--text-main); margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Términos y Condiciones</h3>
                 <div style="max-height: 60vh; overflow-y: auto; font-size: 0.95rem; line-height: 1.7; padding-right: 15px; color: var(--text-muted); font-family: 'Inter', sans-serif;">
                     <p><strong>1. Aceptación de los Términos</strong><br>Al acceder y utilizar este sitio web (Daydreamers Awards), aceptas cumplir y estar sujeto a los presentes Términos y Condiciones. Si no estás de acuerdo con alguna parte de estos términos, te sugerimos no utilizar la plataforma.</p>
                     <br>
@@ -1094,7 +1513,7 @@
             content.style.textAlign = 'left';
             
             content.innerHTML = `
-                <h3 class="playfair" style="color: var(--primary-color); margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Política de Privacidad</h3>
+                <h3 class="playfair" style="color: var(--text-main); margin-bottom: 1.5rem; text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Política de Privacidad</h3>
                 <div style="max-height: 60vh; overflow-y: auto; font-size: 0.95rem; line-height: 1.7; padding-right: 15px; color: var(--text-muted); font-family: 'Inter', sans-serif;">
                     <p><strong>1. Responsable del Tratamiento de Datos</strong><br>El equipo organizador de los Daydreamers Awards es el responsable de la gestión y protección de los datos personales recopilados a través de este sitio web.</p>
                     <br>
@@ -1123,15 +1542,15 @@
         window.mostrarLoginAdmin = function() {
             const adminContent = document.getElementById('adminModalContent');
             adminContent.innerHTML = `
-                <h3 class="modal-title playfair" style="color: var(--primary-color);"><i class="fas fa-lock"></i> Acceso Restringido</h3>
+                <h3 class="modal-title playfair" style="color: var(--text-main);"><i class="fas fa-lock"></i> Acceso Restringido</h3>
                 <p style="text-align:center; font-size:0.9rem; margin-bottom:15px;">Solo personal autorizado</p>
                 <div class="form-group">
                     <label>Correo Electrónico</label>
-                    <input type="email" id="loginEmail" placeholder="admin@daydreamers.com" style="width:100%; padding:12px; margin-top:5px; border-radius:2px; border:1px solid var(--border-color);">
+                    <input type="email" id="loginEmail" placeholder="admin@daydreamers.com" style="width:100%; padding:12px; margin-top:5px; border-radius:4px; border:1px solid var(--border-color);">
                 </div>
                 <div class="form-group">
                     <label>Contraseña</label>
-                    <input type="password" id="loginPass" placeholder="******" style="width:100%; padding:12px; margin-top:5px; border-radius:2px; border:1px solid var(--border-color);">
+                    <input type="password" id="loginPass" placeholder="******" style="width:100%; padding:12px; margin-top:5px; border-radius:4px; border:1px solid var(--border-color);">
                 </div>
                 <div id="loginError" style="color:red; font-size:0.85rem; text-align:center; display:none;">Credenciales incorrectas</div>
                 <button class="btn-action" onclick="procesarLogin()" style="width:100%; margin-top:15px;"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</button>
@@ -1152,7 +1571,6 @@
             }
         }
     </script>
-    <script src="dd-ui.js"></script>
     <script src="mejoras.js" defer></script>
 </body>
 </html>
