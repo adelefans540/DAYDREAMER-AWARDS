@@ -18,6 +18,7 @@
     <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -32,6 +33,12 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        // App Check (reCAPTCHA v3): confirma que las peticiones vienen de este sitio.
+        // Modo observación: todavía no bloquea a nadie; se activa la aplicación obligatoria desde la consola.
+        initializeAppCheck(app, {
+            provider: new ReCaptchaV3Provider('6LdTnEsuAAAAAOrxElkbtuj_I3-RhgT1JE3ka2YF'),
+            isTokenAutoRefreshEnabled: true
+        });
         const auth = getAuth(app);
         const db = getFirestore(app);
         const appId = 'adele-fans-app';
