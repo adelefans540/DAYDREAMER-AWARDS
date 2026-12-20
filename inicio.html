@@ -12,14 +12,14 @@
     <meta property="og:title" content="Daydreamers Awards 2027">
     <meta property="og:description" content="Daydreamers Awards 2027: nominados, votaciones y noticias de la comunidad de fans de Adele. Proyecto sin fines de lucro.">
     <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/">
-    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Daydreamers Awards 2027">
     <meta name="twitter:description" content="Daydreamers Awards 2027: nominados, votaciones y noticias de la comunidad de fans de Adele. Proyecto sin fines de lucro.">
-    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -809,6 +809,7 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
     <script src="passes.js"></script>
+    <script src="sitio-ui.js"></script>
 </head>
 <body>
 
@@ -860,6 +861,7 @@
         <a href="#galardon" data-i18n="nav_galardon" onclick="closeMenu()"><i class="fas fa-trophy"></i> The Award</a>
         <a href="#nominados" data-i18n="nav_nominados" onclick="closeMenu()"><i class="fas fa-users"></i> Nominees</a>
         <a href="#colaboradores" data-i18n="nav_colaboradores" onclick="closeMenu()"><i class="fas fa-handshake"></i> Collaborators</a>
+        <a href="informacion.html" data-i18n="nav_info" onclick="closeMenu()"><i class="fas fa-circle-info"></i> Information</a>
     </nav>
  
     <header id="inicio" class="animate-up">
@@ -1157,7 +1159,7 @@
                 consent_txt: `Acepto recibir correos de Daydreamers Awards sobre la edición 2027 (votaciones, novedades y anuncios). Puedo pedir mi baja en cualquier momento a través de los canales oficiales de la comunidad. Consulta la <a href='#' onclick='mostrarPrivacidad(event)' style='text-decoration:underline;color:var(--accent-color);'>Política de Privacidad</a>.`, consent_err: `Debes aceptar recibir correos para suscribirte.`,
             nav_inicio: "Inicio", nav_noticias: "Noticias y Anuncios", nav_manifiesto: "Votaciones",
                 nav_categorias: "Categorías", nav_galardon: "El Galardón", nav_nominados: "Nominados",
-                nav_colaboradores: "Colaboradores", noticias_titulo: "Noticias y Anuncios",
+                nav_colaboradores: "Colaboradores", nav_info: "Información", noticias_titulo: "Noticias y Anuncios",
                 header_desc: "Los Daydreamers Awards constituyen la máxima distinción honorífica concebida por y para la comunidad global de fans de Adele. Nacidos de la admiración profunda hacia su legado, estos galardones rinden tributo a la pasión, la brillantez creativa y el compromiso incondicional de nuestros miembros y creadores más destacados.",
                 mani_titulo: "Manifiesto de los Daydreamers Awards", mani_origen_tit: "El Origen del Nombre",
                 mani_origen_desc: "Inspirados en \"Daydreamer\", la icónica canción que abre el álbum debut de Adele (19), estos premios celebran a quienes soñaron en grande y convirtieron su admiración por la artista en un punto de encuentro, arte y comunidad.",
@@ -1176,7 +1178,7 @@
                 consent_txt: `I agree to receive emails from Daydreamers Awards about the 2027 edition (voting, news and announcements). I can unsubscribe at any time through the community's official channels. See the <a href='#' onclick='mostrarPrivacidad(event)' style='text-decoration:underline;color:var(--accent-color);'>Privacy Policy</a>.`, consent_err: `Please accept the email consent to subscribe.`,
             nav_inicio: "Home", nav_noticias: "News & Announcements", nav_manifiesto: "Vote",
                 nav_categorias: "Categories", nav_galardon: "The Award", nav_nominados: "Nominees",
-                nav_colaboradores: "Collaborators", noticias_titulo: "News & Announcements",
+                nav_colaboradores: "Collaborators", nav_info: "Information", noticias_titulo: "News & Announcements",
                 header_desc: "The Daydreamers Awards stand as the ultimate honor created by and for the global Adele fan community. Born from a profound admiration for her legacy, these awards pay tribute to the passion, creative brilliance, and unwavering commitment of our most outstanding members and content creators.",
                 mani_titulo: "Daydreamers Awards Manifesto", mani_origen_tit: "The Origin of the Name",
                 mani_origen_desc: "Inspired by \"Daydreamer\", the iconic opening track from Adele's debut album (19), these awards celebrate those who dreamt big and turned their admiration for the artist into a meeting point, art, and community.",
@@ -1304,7 +1306,7 @@
         }
  
         window.eliminarNoticia = async function(id) {
-            if(confirm("Are you sure you want to permanently delete this announcement?")) {
+            if(await sitioConfirmar("Are you sure you want to permanently delete this announcement?")) {
                 try {
                     const { db, appId, doc, deleteDoc } = window.fb;
                     await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_noticias', id));
@@ -1468,7 +1470,7 @@
                 const { data } = await res.json();
                 const { db, appId, collection, addDoc } = window.fb;
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_colaboradores'), { nombre, enlace, imagenUrl: data.url, fechaRegistro: new Date().toISOString() });
-                const area = prompt('Área del colaborador (por ejemplo: Diseño, Curación, Difusión):', 'Staff') || 'Staff';
+                const area = (await sitioPedir('Área del colaborador (por ejemplo: Diseño, Curación, Difusión):', 'Staff')) || 'Staff';
                 let codigoPase = null;
                 try { codigoPase = await window.Pases.crear(window.fb, { role: 'collaborator', name: nombre, category: area }); }
                 catch (errPase) { console.error(errPase); }
