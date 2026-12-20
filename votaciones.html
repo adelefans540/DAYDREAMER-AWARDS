@@ -12,14 +12,14 @@
     <meta property="og:title" content="Votaciones · Daydreamers Awards 2027">
     <meta property="og:description" content="Vota por tus creadores, comunidades y momentos favoritos. Proyecto comunitario sin fines de lucro.">
     <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/votaciones.html">
-    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Votaciones · Daydreamers Awards 2027">
     <meta name="twitter:description" content="Vota por tus creadores, comunidades y momentos favoritos. Proyecto comunitario sin fines de lucro.">
-    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -479,6 +479,7 @@
     </style>
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
     <script src="passes.js"></script>
+    <script src="sitio-ui.js"></script>
 </head>
 <body>
 
@@ -903,7 +904,7 @@
                 `);
             }).catch(err => {
                 console.error("Error al votar: ", err);
-                alert("Hubo un error registrando tu voto.");
+                sitioAviso("Hubo un error registrando tu voto.");
             });
         }
 
@@ -926,7 +927,7 @@
             });
 
             if(votosRealizados === 0) {
-                alert(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
+                sitioAviso(currentLang === 'en' ? "You haven't voted for any nominee yet." : "No has votado por ningún nominado aún.");
                 return;
             }
 
@@ -1030,7 +1031,7 @@
             const { db, appId, doc, setDoc } = window.fb;
             const configRef = doc(db, 'artifacts', appId, 'public', 'data', 'awards_settings', 'config');
             await setDoc(configRef, { votacionesCerradas: cerrar }, { merge: true });
-            alert(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
+            sitioAviso(cerrar ? "Votaciones cerradas manualmente." : "Votaciones reabiertas.");
             mostrarFormularioAdmin();
         }
 
@@ -1068,7 +1069,7 @@
             const btnGuardar = document.getElementById('btnGuardarNom');
 
             if (!nombre || !categoria || fileInput.files.length === 0) {
-                alert("Completa nombre, categoría e imagen."); return;
+                await sitioAviso("Completa nombre, categoría e imagen."); return;
             }
 
             btnGuardar.disabled = true; loader.style.display = 'block';
@@ -1090,7 +1091,7 @@
 
                 let codigoPase = null;
                 try { codigoPase = await window.Pases.crear(window.fb, { role: 'nominee', name: nombre, category: categoria }); }
-                catch (errPase) { console.error(errPase); alert('El nominado se guardó, pero no se pudo crear su pase. Podrás generarlo desde Editar.'); }
+                catch (errPase) { console.error(errPase); await sitioAviso('El nominado se guardó, pero no se pudo crear su pase. Podrás generarlo desde Editar.'); }
                 if (codigoPase) {
                     abrirModalHTML('<div id="paseContenedor"></div><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>');
                     window.Pases.mostrar(document.getElementById('paseContenedor'), { code: codigoPase, role: 'nominee', name: nombre, category: categoria });
@@ -1098,7 +1099,7 @@
                     abrirModalHTML(`<h3 class="modal-title" style="color:var(--accent-color);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
                 }
             } catch (error) {
-                console.error(error); alert("Error en el proceso.");
+                console.error(error); await sitioAviso("Error en el proceso.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
@@ -1150,7 +1151,7 @@
                 });
                 cerrarModal();
             } catch (error) {
-                console.error(error); alert("Error al actualizar.");
+                console.error(error); await sitioAviso("Error al actualizar.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
             }
         }
