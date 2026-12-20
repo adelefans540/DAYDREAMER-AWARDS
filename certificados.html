@@ -12,14 +12,14 @@
     <meta property="og:title" content="Certificados · Daydreamers Awards 2027">
     <meta property="og:description" content="Verifica y descarga tu certificado oficial de los Daydreamers Awards 2027.">
     <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/certificados.html">
-    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Certificados · Daydreamers Awards 2027">
     <meta name="twitter:description" content="Verifica y descarga tu certificado oficial de los Daydreamers Awards 2027.">
-    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -623,6 +623,7 @@
             font-family: 'Inter', sans-serif;
         }
     </style>
+    <script src="sitio-ui.js"></script>
 </head>
 <body>
 
@@ -989,7 +990,7 @@
         }
 
         window.deleteWinner = async function(id) {
-            if(!confirm("Are you sure you want to delete this certificate?")) return;
+            if(!(await sitioConfirmar("Are you sure you want to delete this certificate?"))) return;
             try {
                 await deleteDoc(doc(db, `artifacts/${appId}/public/data/certificates`, id));
                 showToast("Certificate deleted successfully");
@@ -1004,7 +1005,7 @@
 
         adminForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if(!isAuthReady) return alert("Firebase not connected yet.");
+            if(!isAuthReady) { await sitioAviso("Firebase not connected yet."); return; }
             
             const name = document.getElementById('admin-name').value.trim();
             const category = document.getElementById('admin-category').value.trim();
