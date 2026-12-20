@@ -335,9 +335,36 @@
             border-color: rgba(125, 211, 252, 0.7);
             box-shadow: 0 10px 22px rgba(125, 211, 252, 0.22);
         }
+        /* Video de fondo en bucle infinito (si el usuario pide menos movimiento, solo se muestra la imagen) */
+        #bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+        #bg-video-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: var(--bg-main);
+            opacity: 0.55;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #bg-video { display: none; }
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between min-h-screen">
+
+    <!-- Video de fondo en bucle infinito: silenciado y sin controles (así el navegador lo reproduce solo) -->
+    <video id="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture>
+        <source src="video-fondo.mp4" type="video/mp4">
+    </video>
+    <div id="bg-video-overlay" aria-hidden="true"></div>
 
     <!-- Single non-overlapping full-viewport background -->
     <div id="single-page-bg" aria-hidden="true"></div>
@@ -672,6 +699,14 @@
             } finally {
                 setBusy(false);
             }
+        });
+
+        // Si el navegador bloquea la reproducción automática, la reintenta con el primer toque o clic
+        const bgVideo = document.getElementById('bg-video');
+        const retryPlay = () => bgVideo.play().catch(() => {});
+        bgVideo.play().catch(() => {
+            document.addEventListener('click', retryPlay, { once: true });
+            document.addEventListener('touchstart', retryPlay, { once: true });
         });
 
         // Preferencias guardadas (o idioma del navegador la primera vez)
