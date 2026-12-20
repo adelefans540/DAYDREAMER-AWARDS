@@ -31,7 +31,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
-            getFirestore, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc, getDoc 
+            getFirestore, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc, getDoc, getDocs 
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -60,7 +60,7 @@
             return (imgbbKeyCache = key);
         };
 
-        window.fb = { db, appId, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc };
+        window.fb = { db, appId, collection, addDoc, doc, updateDoc, increment, onSnapshot, arrayUnion, setDoc, getDoc, getDocs };
 
         window.currentUserUid = null;
         let awardsIniciado = false;
