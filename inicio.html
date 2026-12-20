@@ -28,7 +28,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
-            getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, getDoc
+            getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, getDoc, getDocs
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
  
         const firebaseConfig = {
@@ -57,7 +57,7 @@
             return (imgbbKeyCache = key);
         };
        
-        window.fb = { db, appId, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, auth, signInWithEmailAndPassword };
+        window.fb = { db, appId, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, setDoc, increment, getDoc, getDocs, auth, signInWithEmailAndPassword };
         window.isAdmin = false; 
  
         signInAnonymously(auth).catch((error) => console.error("Firebase Auth Error:", error));
