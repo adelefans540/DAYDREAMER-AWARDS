@@ -52,25 +52,40 @@
     return code;
   }
 
-  const BTN = 'padding:8px 14px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;cursor:pointer;font:600 12px sans-serif;';
+  const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid rgba(226,232,240,.3);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;cursor:pointer;font:600 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
+  const BTN_MAIN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:none;background:linear-gradient(90deg,#7dd3fc,#ffffff,#e879f9);color:#0b0d12;border-radius:10px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
 
   function mostrar(el, info) {
     const link = linkPase(info.code);
-    const titulo = info.role === 'nominee' ? 'Official Nominee Pass 2027' : 'Official Staff Pass 2027';
+    const isNom = info.role === 'nominee';
+    const titulo = isNom ? 'Official Nominee Pass 2027' : 'Official Staff Pass 2027';
+    const borde = isNom ? 'rgba(125,211,252,.55)' : 'rgba(232,121,249,.6)';
+    const fondo = isNom
+      ? 'linear-gradient(135deg,rgba(125,211,252,.20),rgba(14,17,23,.9) 45%,rgba(148,163,184,.16))'
+      : 'linear-gradient(135deg,rgba(232,121,249,.22),rgba(14,17,23,.9) 45%,rgba(125,211,252,.14))';
+    const serie = String(info.code || '').slice(-4);
+
     el.innerHTML = `
-      <div style="text-align:center;">
-        <p style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:0 0 6px;">${titulo}</p>
-        <h3 style="margin:0 0 4px;font-size:20px;">${esc(info.name)}</h3>
-        <p style="margin:0 0 12px;font-size:13px;opacity:.75;">${esc(info.category)}</p>
-        <div style="display:flex;justify-content:center;"><canvas id="paseQR" style="background:#fff;border-radius:10px;padding:8px;"></canvas></div>
-        <p style="font-family:monospace;font-size:15px;letter-spacing:.08em;margin:10px 0 6px;">${esc(info.code)}</p>
-        <textarea id="paseMsg" readonly rows="4" style="width:100%;font-size:12px;border-radius:8px;padding:8px;box-sizing:border-box;">${esc(mensaje({ ...info, link: link }))}</textarea>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;">
-          <button type="button" data-copy="link" style="${BTN}">Copiar enlace</button>
-          <button type="button" data-copy="msg" style="${BTN}">Copiar mensaje para DM</button>
-          <button type="button" data-dl="qr" style="${BTN}">Descargar QR</button>
+      <div style="text-align:center;font-family:Inter,Arial,sans-serif;color:#f3f4f6;">
+        <div style="border:1px solid ${borde};background:${fondo};border-radius:18px;padding:20px 18px 18px;box-shadow:0 0 30px ${isNom ? 'rgba(125,211,252,.18)' : 'rgba(232,121,249,.18)'};">
+          <p style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;margin:0 0 4px;">${titulo}</p>
+          <p style="font-family:monospace;font-size:10px;letter-spacing:.14em;opacity:.6;margin:0 0 10px;">Nº ${esc(serie)}</p>
+          <h3 style="margin:0 0 4px;font-family:Cinzel,Georgia,serif;font-size:19px;letter-spacing:.04em;">${esc(info.name)}</h3>
+          <p style="margin:0 0 12px;font-size:13px;opacity:.8;">${esc(info.category)}</p>
+          <div style="display:flex;justify-content:center;"><canvas id="paseQR" style="background:#fff;border-radius:12px;padding:8px;"></canvas></div>
+          <p style="font-family:monospace;font-size:14px;letter-spacing:.08em;margin:12px 0 0;">${esc(info.code)}</p>
         </div>
-        <p style="font-size:12px;color:#d9534f;margin:12px 0 0;">Pase personal: no lo publiques. Quien tenga el código puede ver el pase.</p>
+
+        <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:16px 0 6px;text-align:left;">Mensaje para enviar por DM</p>
+        <textarea id="paseMsg" readonly rows="4" style="width:100%;font-size:12px;line-height:1.5;border-radius:10px;padding:10px;box-sizing:border-box;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(226,232,240,.2);font-family:Inter,Arial,sans-serif;">${esc(mensaje({ ...info, link: link }))}</textarea>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
+          <button type="button" data-copy="link" style="${BTN}">Copiar enlace</button>
+          <button type="button" data-copy="msg" style="${BTN_MAIN}">Copiar mensaje para DM</button>
+          <button type="button" data-dl="qr" style="${BTN}">Descargar QR</button>
+          <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="${BTN}">Abrir pase (probar)</a>
+        </div>
+        <p style="font-size:11px;color:#f87171;margin:12px 0 0;">Pase personal: no lo publiques. Quien tenga el código puede ver el pase.</p>
       </div>`;
 
     const canvas = el.querySelector('#paseQR');
@@ -88,15 +103,16 @@
       if (!b) return;
       if (b.dataset.copy) {
         const txt = b.dataset.copy === 'link' ? link : el.querySelector('#paseMsg').value;
+        const etiqueta = b.dataset.copy === 'link' ? 'Copiar enlace' : 'Copiar mensaje para DM';
         try {
           await navigator.clipboard.writeText(txt);
           b.textContent = '¡Copiado!';
-          setTimeout(() => { b.textContent = b.dataset.copy === 'link' ? 'Copiar enlace' : 'Copiar mensaje para DM'; }, 1500);
+          setTimeout(() => { b.textContent = etiqueta; }, 1500);
         } catch (err) {
           prompt('Copia este texto:', txt);
         }
       }
-      if (b.dataset.dl && canvas.toDataURL) {
+      if (b.dataset.dl && canvas && canvas.toDataURL) {
         const a = document.createElement('a');
         a.href = canvas.toDataURL('image/png');
         a.download = `${info.code}.png`;
