@@ -96,13 +96,13 @@ window.mostrarFormularioEditar = function (id) {
       const code = await window.Pases.crear(window.fb, { role: 'nominee', name: nom.nombre, category: nom.categoria });
       window.abrirModalHTML('<div id="paseContenedor"></div>');
       window.Pases.mostrar($('#paseContenedor'), { code, role: 'nominee', name: nom.nombre, category: nom.categoria });
-    } catch (e) { console.error(e); alert('No se pudo generar el pase. Revisa la conexión.'); }
+    } catch (e) { console.error(e); await sitioAviso('No se pudo generar el pase. Revisa la conexión.'); }
   };
   $('#ddDel').onclick = async () => {
-    if (!confirm(t('confirmDel'))) return;
+    if (!(await sitioConfirmar(t('confirmDel')))) return;
     try { const { db, appId, doc } = window.fb, m = await import(FS);
       await m.deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'awards_nominees', id)); cerrarModal();
-    } catch { alert('Error'); }
+    } catch { await sitioAviso('Error'); }
   };
 };
 const oEd2 = window.mostrarFormularioEditar; let lastEdit = null;
