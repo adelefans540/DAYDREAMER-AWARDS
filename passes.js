@@ -35,8 +35,8 @@
 
   function mensaje(info) {
     return info.role === 'nominee'
-      ? `¡Felicidades, ${info.name}! 🎉 Quedaste nominado en "${info.category}" para los Daydreamers Awards 2027. Tu pase personal está aquí (no lo compartas con nadie): ${info.link}`
-      : `¡Hola, ${info.name}! Gracias por formar parte del equipo de los Daydreamers Awards 2027 (${info.category}). Tu pase de colaborador está aquí (no lo compartas con nadie): ${info.link}`;
+      ? `Congratulations, ${info.name}! 🎉 You have been nominated for "${info.category}" at the Daydreamers Awards 2027. Your personal pass is here (please do not share it with anyone): ${info.link}`
+      : `Hi, ${info.name}! Thank you for being part of the Daydreamers Awards 2027 team (${info.category}). Your staff pass is here (please do not share it with anyone): ${info.link}`;
   }
 
   // ---------- Enlaces privados por rol (awards_private/pass_links, solo lo lee el admin) ----------
@@ -142,6 +142,31 @@
   const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid rgba(226,232,240,.3);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;cursor:pointer;font:600 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
   const BTN_MAIN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:none;background:linear-gradient(90deg,#7dd3fc,#ffffff,#e879f9);color:#0b0d12;border-radius:10px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
 
+  // Carga la librería del QR desde varias fuentes, por si una no responde.
+  const FUENTES_QR = [
+    'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js',
+    'https://unpkg.com/qrcode@1.5.4/build/qrcode.min.js'
+  ];
+  let qrPromesa = null;
+  function cargarQR() {
+    if (typeof QRCode !== 'undefined') return Promise.resolve();
+    if (qrPromesa) return qrPromesa;
+    qrPromesa = new Promise((resolve, reject) => {
+      let i = 0;
+      const probar = () => {
+        if (typeof QRCode !== 'undefined') return resolve();
+        if (i >= FUENTES_QR.length) { qrPromesa = null; return reject(new Error('QR library unavailable')); }
+        const s = document.createElement('script');
+        s.src = FUENTES_QR[i++];
+        s.onload = () => (typeof QRCode !== 'undefined' ? resolve() : probar());
+        s.onerror = probar;
+        document.head.appendChild(s);
+      };
+      probar();
+    });
+    return qrPromesa;
+  }
+
   function mostrar(el, info) {
     const link = linkPase(info.code);
     const isNom = info.role === 'nominee';
@@ -163,40 +188,43 @@
           <p style="font-family:monospace;font-size:14px;letter-spacing:.08em;margin:12px 0 0;">${esc(info.code)}</p>
         </div>
 
-        <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:16px 0 6px;text-align:left;">Mensaje para enviar por DM</p>
+        <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:16px 0 6px;text-align:left;">Message to send by DM</p>
         <textarea id="paseMsg" readonly rows="4" style="width:100%;font-size:12px;line-height:1.5;border-radius:10px;padding:10px;box-sizing:border-box;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(226,232,240,.2);font-family:Inter,Arial,sans-serif;">${esc(mensaje({ ...info, link: link }))}</textarea>
 
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
-          <button type="button" data-copy="link" style="${BTN}">Copiar enlace</button>
-          <button type="button" data-copy="msg" style="${BTN_MAIN}">Copiar mensaje para DM</button>
-          <button type="button" data-dl="qr" style="${BTN}">Descargar QR</button>
-          <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="${BTN}">Abrir pase (probar)</a>
+          <button type="button" data-copy="link" style="${BTN}">Copy link</button>
+          <button type="button" data-copy="msg" style="${BTN_MAIN}">Copy DM message</button>
+          <button type="button" data-dl="qr" style="${BTN}">Download QR</button>
+          <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="${BTN}">Open pass (test)</a>
         </div>
-        <p style="font-size:11px;color:#f87171;margin:12px 0 0;">Pase personal: no lo publiques. Quien tenga el código puede ver el pase.</p>
+        <p style="font-size:11px;color:#f87171;margin:12px 0 0;">Personal pass: do not publish it. Anyone with the code can see this pass.</p>
       </div>`;
 
     const canvas = el.querySelector('#paseQR');
-    if (typeof QRCode === 'undefined') {
-      canvas.replaceWith(Object.assign(document.createElement('p'), {
-        textContent: 'No se pudo cargar el generador de QR. Revisa tu conexión y vuelve a abrirlo.'
-      }));
-    } else {
-      QRCode.toCanvas(canvas, link, { width: 220, margin: 1, errorCorrectionLevel: 'H', color: { dark: '#050507', light: '#ffffff' } })
-        .catch(err => console.error('QR:', err));
-    }
+    cargarQR()
+      .then(() => QRCode.toCanvas(canvas, link, { width: 220, margin: 1, errorCorrectionLevel: 'H', color: { dark: '#050507', light: '#ffffff' } }))
+      .catch(err => {
+        console.error('QR:', err);
+        canvas.replaceWith(Object.assign(document.createElement('p'), {
+          textContent: 'The QR generator could not load. Check your connection and open this again.'
+        }));
+      });
 
     el.addEventListener('click', async (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.copy) {
         const txt = b.dataset.copy === 'link' ? link : el.querySelector('#paseMsg').value;
-        const etiqueta = b.dataset.copy === 'link' ? 'Copiar enlace' : 'Copiar mensaje para DM';
+        const etiqueta = b.dataset.copy === 'link' ? 'Copy link' : 'Copy DM message';
         try {
           await navigator.clipboard.writeText(txt);
-          b.textContent = '¡Copiado!';
+          b.textContent = 'Copied!';
           setTimeout(() => { b.textContent = etiqueta; }, 1500);
         } catch (err) {
-          prompt('Copia este texto:', txt);
+          const ta = el.querySelector('#paseMsg');
+          ta.value = txt;
+          ta.select();
+          b.textContent = 'Selected: copy manually';
         }
       }
       if (b.dataset.dl && canvas && canvas.toDataURL) {
