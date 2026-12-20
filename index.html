@@ -366,6 +366,11 @@
     </video>
     <div id="bg-video-overlay" aria-hidden="true"></div>
 
+    <!-- Música de fondo en bucle -->
+    <audio id="bg-music" loop preload="auto" aria-hidden="true">
+        <source src="Skayfall.mp3.mpeg" type="audio/mpeg">
+    </audio>
+
     <!-- Single non-overlapping full-viewport background -->
     <div id="single-page-bg" aria-hidden="true"></div>
     <div class="ambient-glow" aria-hidden="true"></div>
@@ -377,6 +382,7 @@
         </a>
 
         <div class="header-controls">
+            <button id="musicToggle" class="ctrl-btn" onclick="toggleMusic()" title="Toggle Music" aria-label="Toggle Music"><i class="fas fa-volume-mute"></i></button>
             <button id="langToggle" class="ctrl-btn" onclick="toggleLang()" title="Change Language">ES</button>
             <button id="themeToggle" class="ctrl-btn" onclick="toggleTheme()" title="Toggle Theme"><i class="fas fa-sun"></i></button>
         </div>
@@ -708,6 +714,41 @@
             document.addEventListener('click', retryPlay, { once: true });
             document.addEventListener('touchstart', retryPlay, { once: true });
         });
+
+        // Música de fondo (Skayfall.mp3.mpeg)
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('musicToggle');
+        bgMusic.volume = 0.35;
+        let musicPausedByUser = false;
+
+        function updateMusicIcon() {
+            const icon = musicBtn ? musicBtn.querySelector('i') : null;
+            if (!icon) return;
+            icon.className = bgMusic.paused ? 'fas fa-volume-mute' : 'fas fa-volume-up';
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                musicPausedByUser = false;
+                bgMusic.play().then(updateMusicIcon).catch(() => {});
+            } else {
+                musicPausedByUser = true;
+                bgMusic.pause();
+                updateMusicIcon();
+            }
+        }
+
+        const tryPlayMusic = () => {
+            if (musicPausedByUser) return;
+            bgMusic.play().then(updateMusicIcon).catch(() => {
+                const startOnGesture = () => {
+                    if (!musicPausedByUser) bgMusic.play().then(updateMusicIcon).catch(() => {});
+                };
+                document.addEventListener('click', startOnGesture, { once: true });
+                document.addEventListener('touchstart', startOnGesture, { once: true });
+            });
+        };
+        tryPlayMusic();
 
         // Preferencias guardadas (o idioma del navegador la primera vez)
         applyTheme(store.get('maint_theme') || 'dark');
