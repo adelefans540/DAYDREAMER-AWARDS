@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- No enviar el código como "referente" a otros sitios si la persona abre un enlace desde el pase -->
     <meta name="referrer" content="no-referrer">
+    <!-- Páginas personales: que los buscadores no las indexen -->
     <meta name="robots" content="noindex, nofollow">
     <title>Daydreamers Awards 2027 · Pase personal</title>
     <meta name="description" content="Pase personal de los Daydreamers Awards 2027: tu nominación, tus beneficios y tu certificado.">
@@ -14,10 +16,12 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
+    <!-- Mismas tipografías e íconos que el resto del sitio -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
+        /* ===== Sistema de diseño compartido con el sitio ===== */
         :root {
             --accent-iridescent: linear-gradient(120deg, #ffffff 0%, #7dd3fc 25%, #e879f9 50%, #fbbf24 75%, #ffffff 100%);
             --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
@@ -56,6 +60,7 @@
         }
         .font-gala { font-family: 'Cinzel', 'Montserrat', serif; }
 
+        /* Fondo: imagen del sitio + video en bucle (igual que mantenimiento) */
         #single-page-bg {
             position: fixed; inset: 0; width: 100vw; height: 100vh;
             background-image: url('fondo.207-1.jpeg'); background-position: center; background-repeat: no-repeat; background-size: cover;
@@ -76,6 +81,7 @@
                 radial-gradient(circle at 80% 75%, rgba(232, 121, 249, 0.12) 0%, transparent 45%);
         }
 
+        /* Encabezado */
         .top-header {
             position: relative; z-index: 20; width: 100%; padding: 1rem 5%;
             display: flex; align-items: center; justify-content: space-between;
@@ -94,6 +100,7 @@
         }
         .ctrl-btn:hover { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); transform: translateY(-2px); }
 
+        /* Texto cromado y líneas de luz */
         .chrome-text {
             background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
             filter: drop-shadow(0 0 16px rgba(148,163,184,.3));
@@ -112,6 +119,7 @@
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: pulseDot 1.8s ease-in-out infinite; }
         @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .55; } }
 
+        /* Paneles de vidrio */
         .glass-panel {
             background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--border-color); box-shadow: 0 18px 46px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
@@ -126,6 +134,7 @@
 
         .hidden { display: none !important; }
 
+        /* Entrada de código */
         .gate { padding: 28px 24px; border-radius: 20px; text-align: center; }
         .gate-hint { color: var(--text-muted); font-size: .9rem; margin: 0 0 18px; line-height: 1.5; }
         .code-input {
@@ -150,6 +159,7 @@
         .btn-wide { width: 100%; }
         .err { color: #f87171; font-size: .9rem; min-height: 1.3em; margin: 12px 0 0; }
 
+        /* Pase */
         .pass {
             position: relative; overflow: hidden; border-radius: 22px; padding: 28px 24px 24px;
             border: 1px solid rgba(255,255,255,.28); color: var(--text-main);
@@ -160,6 +170,7 @@
             background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(14,17,23,.84) 42%, rgba(232,121,249,.24));
             box-shadow: 0 0 42px rgba(232,121,249,.25), inset 0 1px 0 rgba(255,255,255,.25);
         }
+        /* Brillo holográfico que cruza la tarjeta */
         .pass::before {
             content: ""; position: absolute; top: -50%; bottom: -50%; left: -60%; width: 40%;
             background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
@@ -184,6 +195,7 @@
         .badge-staff { border-color: rgba(232,121,249,.6); color: #f0abfc; background: rgba(232,121,249,.12); }
         .msg { font-size: .95rem; line-height: 1.6; background: rgba(255,255,255,.06); border-radius: 14px; padding: 14px 16px; margin: 18px 0 4px; border: 1px solid rgba(255,255,255,.08); }
 
+        /* Cuenta regresiva */
         .countdown-wrap { margin: 22px 0 6px; text-align: center; }
         .countdown-label { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
         .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin: 0 auto; }
@@ -195,6 +207,7 @@
         .actions { display: grid; gap: 10px; margin-top: 20px; }
         .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 
+        /* Beneficios */
         .section-title { font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: .14em; font-size: 1.15rem; text-align: center; margin: 44px 0 6px; }
         .section-sub { text-align: center; color: var(--text-muted); font-size: .92rem; margin: 0 0 22px; }
         .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
@@ -207,6 +220,7 @@
         .benefit h3 { font-family: 'Cinzel', serif; font-size: .98rem; letter-spacing: .04em; margin: 0 0 6px; }
         .benefit p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
 
+        /* Entrada suave */
         .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
         .reveal.in { opacity: 1; transform: none; }
 
@@ -220,6 +234,7 @@
         .link-out { text-align: center; margin-top: 18px; font-size: .85rem; }
         .link-out a { color: var(--text-muted); }
 
+        /* Movimiento reducido: sin video, sin brillo, sin animaciones */
         @media (prefers-reduced-motion: reduce) {
             #bg-video { display: none; }
             .pass::before { animation: none; display: none; }
@@ -234,6 +249,7 @@
     </style>
 </head>
 <body>
+    <!-- Fondo: imagen del sitio + video en bucle -->
     <div id="single-page-bg" aria-hidden="true"></div>
     <video id="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture>
         <source src="video-fondo.mp4" type="video/mp4">
@@ -259,6 +275,7 @@
             <p data-i18n="hero_sub">Tu espacio personal como nominado o colaborador de la edición 2027.</p>
         </section>
 
+        <!-- Entrada manual (o por QR) -->
         <section id="gate" class="glass-panel gate">
             <p class="gate-hint" data-i18n="gate_hint">Ingresa el código que te envió el equipo para ver tu pase.</p>
             <form id="unlockForm" autocomplete="off">
@@ -269,6 +286,7 @@
             <p class="err" id="gateErr" role="status" aria-live="polite"></p>
         </section>
 
+        <!-- Vista del pase -->
         <section id="passView" class="hidden">
             <article id="passCard" class="pass reveal"></article>
 
@@ -305,6 +323,7 @@
         const APP_ID = 'adele-fans-app';
         const basePath = (...rest) => ['artifacts', APP_ID, 'public', 'data', ...rest];
 
+        // ---------- Textos ----------
         const T = {
             en: {
                 pill: 'Official Pass 2027', hero_title: 'Daydreamers Awards', hero_sub: 'Your personal space as a nominee or collaborator of the 2027 edition.',
@@ -313,7 +332,7 @@
                 category: 'Category', area: 'Area', status: 'Status', serial: 'Serial',
                 nominee_title: 'Official Nominee Pass 2027', staff_title: 'Official Staff Pass 2027',
                 countdown: 'Gala countdown', days: 'Days', hours: 'Hours', mins: 'Min', secs: 'Sec', gala_passed: 'The gala has started!',
-                kit: 'Download story kit', cert: 'My certificate', group: 'Private group', assets: 'Official materials',
+                kit: 'Download story kit', cert: 'My certificate', group: 'Nominees community', assets: 'Official materials', team_group: 'Team group', sneak: 'Sneak peeks',
                 logout: 'Leave this pass', foot_pass: 'This pass is personal. Do not share it publicly.',
                 ben_title: 'What your participation includes', ben_sub: 'Benefits of being part of Daydreamers Awards 2027',
                 st_nominated: 'Nominated', st_winner: 'Winner', st_staff: 'Official Staff',
@@ -326,7 +345,7 @@
                 category: 'Categoría', area: 'Área', status: 'Estado', serial: 'Nº',
                 nominee_title: 'Pase oficial de nominado 2027', staff_title: 'Pase oficial de colaborador 2027',
                 countdown: 'Cuenta regresiva a la gala', days: 'Días', hours: 'Horas', mins: 'Min', secs: 'Seg', gala_passed: '¡La gala ya comenzó!',
-                kit: 'Descargar kit para historias', cert: 'Mi certificado', group: 'Grupo privado', assets: 'Materiales oficiales',
+                kit: 'Descargar kit para historias', cert: 'Mi certificado', group: 'Comunidad de nominados', assets: 'Materiales oficiales', team_group: 'Grupo del equipo', sneak: 'Adelantos exclusivos',
                 logout: 'Salir de este pase', foot_pass: 'Este pase es personal. No lo publiques.',
                 ben_title: 'Lo que incluye tu participación', ben_sub: 'Beneficios de ser parte de los Daydreamers Awards 2027',
                 st_nominated: 'Nominado', st_winner: 'Ganador', st_staff: 'Equipo oficial',
@@ -334,19 +353,19 @@
             }
         };
 
+        // Beneficios por defecto (se reemplazan si existe awards_settings/benefits en Firestore)
         const BENEFITS_DEFAULT = {
             nominee: [
                 { icon: 'fa-certificate', title_en: 'Official certificate', text_en: 'Download your official nominee certificate when the edition closes.', title_es: 'Certificado oficial', text_es: 'Descarga tu certificado oficial de nominado al cerrar la edición.' },
-                { icon: 'fa-share-nodes', title_en: 'Promo kit', text_en: 'Ready-to-post templates to announce your nomination on your stories.', title_es: 'Kit de promoción', text_es: 'Plantillas listas para anunciar tu nominación en tus historias.' },
+                { icon: 'fa-share-nodes', req: 'kitUrl', title_en: 'Promo kit', text_en: 'Ready-to-post templates to announce your nomination on your stories.', title_es: 'Kit de promoción', text_es: 'Plantillas listas para anunciar tu nominación en tus historias.' },
                 { icon: 'fa-trophy', title_en: 'Official listing', text_en: 'Your name and category appear on the official nominees list of 2027.', title_es: 'Vitrina oficial', text_es: 'Tu nombre y categoría aparecen en la lista oficial de nominados 2027.' },
-                { icon: 'fa-users', title_en: 'Nominees community', text_en: 'Access to the private group where nominees share news and updates.', title_es: 'Comunidad de nominados', text_es: 'Acceso al grupo privado donde los nominados comparten novedades.' },
-                { icon: 'fa-bullhorn', title_en: 'Key dates', text_en: 'Your pass shows the countdown to the gala and the important dates.', title_es: 'Fechas clave', text_es: 'Tu pase muestra la cuenta regresiva a la gala y las fechas importantes.' }
+                { icon: 'fa-users', req: 'vipGroupLink', title_en: 'Nominees community', text_en: 'Join the private group where nominees share news, updates and support.', title_es: 'Comunidad de nominados', text_es: 'Únete al grupo privado donde los nominados comparten novedades y apoyo.' },
+                { icon: 'fa-bullhorn', req: 'countdown', title_en: 'Key dates', text_en: 'Your pass shows the countdown to the gala and the important dates.', title_es: 'Fechas clave', text_es: 'Tu pase muestra la cuenta regresiva a la gala y las fechas importantes.' }
             ],
             collaborator: [
-                { icon: 'fa-certificate', title_en: 'Staff certificate', text_en: 'Download your official collaborator certificate for your portfolio.', title_es: 'Certificado de colaborador', text_es: 'Descarga tu certificado oficial de colaborador para tu portafolio.' },
-                { icon: 'fa-folder-open', title_en: 'Official materials', text_en: 'Logos, color palettes and base templates for your work.', title_es: 'Materiales oficiales', text_es: 'Logotipos, paletas de color y plantillas base para tu trabajo.' },
-                { icon: 'fa-users', title_en: 'Team group', text_en: 'Private coordination space with the rest of the team.', title_es: 'Grupo del equipo', text_es: 'Espacio privado de coordinación con el resto del equipo.' },
-                { icon: 'fa-circle-play', title_en: 'Sneak peeks', text_en: 'See upcoming designs and announcements before anyone else.', title_es: 'Adelantos exclusivos', text_es: 'Mira diseños y anuncios próximos antes que nadie.' },
+                { icon: 'fa-folder-open', req: 'assetsUrl', title_en: 'Official materials', text_en: 'Logos, color palettes and base templates for your work.', title_es: 'Materiales oficiales', text_es: 'Logotipos, paletas de color y plantillas base para tu trabajo.' },
+                { icon: 'fa-users', req: 'vipGroupLink', title_en: 'Team group', text_en: 'Private coordination space with the rest of the team.', title_es: 'Grupo del equipo', text_es: 'Espacio privado de coordinación con el resto del equipo.' },
+                { icon: 'fa-circle-play', req: 'sneakPeeksUrl', title_en: 'Sneak peeks', text_en: 'See upcoming designs and announcements before anyone else.', title_es: 'Adelantos exclusivos', text_es: 'Mira diseños y anuncios próximos antes que nadie.' },
                 { icon: 'fa-star', title_en: 'Credited work', text_en: 'Your role is recognized in the official credits of the edition.', title_es: 'Trabajo reconocido', text_es: 'Tu rol queda reconocido en los créditos oficiales de la edición.' }
             ]
         };
@@ -355,9 +374,11 @@
         let theme = localStorage.getItem('dda_theme') || 'dark';
         const t = k => (T[lang][k] ?? T.en[k] ?? k);
 
+        // ---------- Utilidades ----------
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeUrl = u => (/^https:\/\//i.test(u || '') ? u : '');
         const safeIcon = c => (/^fa-[a-z-]+$/.test(c || '') ? c : 'fa-star');
+        // Mismo formato que genera el panel admin (sin 0, 1, I, O)
         function normalizarCodigo(input) {
             const s = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
             const m = s.match(/^DDA27(NOM|COL)([A-HJ-NP-Z2-9]{12})$/);
@@ -366,6 +387,7 @@
             return `DDA27-${m[1]}-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`;
         }
 
+        // ---------- Idioma, tema y textos estáticos ----------
         function applyTheme() {
             document.documentElement.setAttribute('data-theme', theme);
             const icon = document.querySelector('#themeToggle i');
@@ -387,6 +409,7 @@
             theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('dda_theme', theme); applyTheme();
         });
 
+        // ---------- Estado ----------
         let currentPass = null;
         let currentBenefits = null;
         let cdTimer = null;
@@ -398,6 +421,7 @@
         const gateErr = document.getElementById('gateErr');
         const setErr = m => { gateErr.textContent = m || ''; };
 
+        // ---------- Datos ----------
         async function cargarConfig() {
             if (config) return config;
             try { config = (await getDoc(doc(db, ...basePath('awards_settings', 'config')))).data() || {}; }
@@ -422,14 +446,17 @@
                 sessionStorage.setItem('dda_pass', code);
                 currentPass = snap.data();
                 currentBenefits = await cargarBeneficios();
+                await cargarConfig();
                 render(currentPass, currentBenefits);
                 return true;
             } catch (e) {
+                // Sin permiso = código inexistente o inactivo (no se distingue, por seguridad)
                 setErr(e && e.code === 'permission-denied' ? t('invalid') : t('conn'));
                 return false;
             }
         }
 
+        // ---------- Render ----------
         function badgeFor(p) {
             const s = String(p.status || '').toLowerCase();
             if (p.role === 'collaborator') return { cls: 'badge badge-staff', text: t('st_staff') };
@@ -446,6 +473,7 @@
             const b = badgeFor(p);
             const group = safeUrl(extra.vipGroupLink);
             const assets = safeUrl(extra.assetsUrl);
+            const sneak = safeUrl(extra.sneakPeeksUrl);
             const kit = safeUrl(extra.kitUrl);
             const certLink = `certificados.html?q=${encodeURIComponent(p.name || '')}`;
             const serial = String(p.code || '').slice(-4);
@@ -467,21 +495,31 @@
                     ${isNom && kit ? `<a class="btn btn-primary btn-wide" href="${esc(kit)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-download"></i> ${esc(t('kit'))}</a>` : ''}
                     <div class="actions-grid">
                         ${!isNom && assets ? `<a class="btn btn-wide" href="${esc(assets)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-folder-open"></i> ${esc(t('assets'))}</a>` : ''}
-                        ${group ? `<a class="btn btn-wide" href="${esc(group)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-users"></i> ${esc(t('group'))}</a>` : ''}
-                        <a class="btn btn-wide" href="${esc(certLink)}"><i class="fas fa-certificate"></i> ${esc(t('cert'))}</a>
+                        ${!isNom && group ? `<a class="btn btn-wide" href="${esc(group)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-users"></i> ${esc(t('team_group'))}</a>` : ''}
+                        ${!isNom && sneak ? `<a class="btn btn-wide" href="${esc(sneak)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-circle-play"></i> ${esc(t('sneak'))}</a>` : ''}
+                        ${isNom && group ? `<a class="btn btn-wide" href="${esc(group)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-users"></i> ${esc(t('group'))}</a>` : ''}
+                        ${isNom ? `<a class="btn btn-wide" href="${esc(certLink)}"><i class="fas fa-certificate"></i> ${esc(t('cert'))}</a>` : ''}
                     </div>
                 </div>
                 <p class="pass-label" style="margin:18px 0 0;opacity:.6;">${esc(t('foot_pass'))}</p>`;
 
-            renderBenefits(p.role, benefits);
+            renderBenefits(p.role, benefits, extra);
             iniciarCuenta();
             observarReveal();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function renderBenefits(role, benefits) {
+        function renderBenefits(role, benefits, extra) {
             const lista = (benefits && (role === 'nominee' ? benefits.nominee : benefits.collaborator)) || BENEFITS_DEFAULT[role === 'nominee' ? 'nominee' : 'collaborator'];
-            document.getElementById('benefitsGrid').innerHTML = (lista || []).map(item => {
+            // Un beneficio solo aparece si el pase tiene lo que promete
+            const disponible = req => {
+                if (!req) return true;
+                if (req === 'countdown') return !isNaN(new Date(config && config.countdownDate));
+                return !!safeUrl(extra && extra[req]);
+            };
+            const items = (lista || []).filter(item => disponible(item.req));
+            document.getElementById('benefitsSection').classList.toggle('hidden', items.length === 0);
+            document.getElementById('benefitsGrid').innerHTML = items.map(item => {
                 const title = lang === 'es' ? (item.title_es || item.title_en) : (item.title_en || item.title_es);
                 const text = lang === 'es' ? (item.text_es || item.text_en) : (item.text_en || item.text_es);
                 return `<div class="benefit reveal">
@@ -492,6 +530,7 @@
             }).join('');
         }
 
+        // Entrada suave al hacer scroll
         let revealObs = null;
         function observarReveal() {
             if (revealObs) revealObs.disconnect();
@@ -505,6 +544,7 @@
             document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObs.observe(el));
         }
 
+        // Cuenta regresiva: misma fecha que la portada (awards_settings/config.countdownDate)
         async function iniciarCuenta() {
             clearInterval(cdTimer);
             const cfg = await cargarConfig();
@@ -546,10 +586,12 @@
             btn.disabled = false;
         });
 
+        // ---------- Arranque: código por QR (?code=...) o sesión guardada ----------
         applyTheme();
         applyStatic();
         const fromUrl = new URLSearchParams(location.search).get('code');
         if (fromUrl) {
+            // Se quita el código de la barra de direcciones en cuanto se lee
             history.replaceState(null, '', location.pathname);
             document.getElementById('codeInput').value = fromUrl;
             buscar(fromUrl);
