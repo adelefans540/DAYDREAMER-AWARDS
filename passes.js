@@ -1,15 +1,20 @@
-
+/* Pases personales 2027 (nominados y colaboradores).
+   Librería compartida del panel admin: genera el código, guarda el pase en Firestore,
+   y muestra la tarjeta con el QR, botones para copiar enlace y mensaje, descargar el QR
+   y abrir el pase para probarlo. Mantiene el mismo estilo visual que el sitio. */
 (function () {
   'use strict';
 
   const APP_ID = 'adele-fans-app';
   const PAGE_URL = 'https://adelefans540.github.io/DAYDREAMER-AWARDS/acceso.html';
-
+  // 32 caracteres. Se excluyen 0, 1, I y O para que no se confundan al leer o escribir.
+  // 32 es potencia de 2, así que cada byte aleatorio elige una letra sin sesgo.
   const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-
+  // Código DDA27-NOM-XXXX-XXXX-XXXX (nominados) o DDA27-COL-XXXX-XXXX-XXXX (colaboradores).
+  // 12 caracteres de 32 posibles = 60 bits: no se puede adivinar por fuerza bruta.
   function generarCodigo(role) {
     const bytes = new Uint8Array(12);
     crypto.getRandomValues(bytes);
@@ -18,7 +23,7 @@
     return `DDA27-${role === 'nominee' ? 'NOM' : 'COL'}-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
   }
 
-
+  // Acepta el código con o sin guiones, en mayúsculas o minúsculas. Devuelve null si no es válido.
   function normalizarCodigo(input) {
     const s = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const m = s.match(/^DDA27(NOM|COL)([A-HJ-NP-Z2-9]{12})$/);
@@ -37,6 +42,8 @@
       : `¡Hola, ${info.name}! Gracias por formar parte del equipo de los Daydreamers Awards 2027 (${info.category}). Tu pase de colaborador está aquí (no lo compartas con nadie): ${info.link}`;
   }
 
+  // Enlaces por rol guardados en awards_private/pass_links (solo lo lee el admin).
+  // Así los enlaces de WhatsApp y Drive NO quedan visibles en el código público de la página.
   const CAMPOS_ENLACE = ['vipGroupLink', 'assetsUrl', 'sneakPeeksUrl', 'kitUrl'];
   async function linksDelRol(store, role) {
     try {
@@ -53,6 +60,8 @@
     }
   }
 
+  // Aplica los enlaces de su rol a TODOS los pases existentes (úsalo una vez tras cambiar los enlaces).
+  // Devuelve cuántos pases se actualizaron.
   async function aplicarEnlacesAPases(store) {
     const col = store.collection(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027');
     const snap = await store.getDocs(col);
@@ -67,6 +76,7 @@
     return n;
   }
 
+  // store = { db, doc, setDoc, getDoc, appId } (las funciones de Firestore que ya expone cada página)
   async function crear(store, { role, name, category, status, extra }) {
     const code = generarCodigo(role);
     const ref = store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027', code);
@@ -83,9 +93,11 @@
     return code;
   }
 
+  // Estilos del botón, con el mismo lenguaje visual del sitio (bordes finos, redondeados)
   const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid rgba(226,232,240,.3);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;cursor:pointer;font:600 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
   const BTN_MAIN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:none;background:linear-gradient(90deg,#7dd3fc,#ffffff,#e879f9);color:#0b0d12;border-radius:10px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
 
+  // Pinta la tarjeta del pase y el QR dentro de `el`.
   function mostrar(el, info) {
     const link = linkPase(info.code);
     const isNom = info.role === 'nominee';
