@@ -13,46 +13,111 @@
 <script src="passes.js"></script>
 <script src="sitio-ui.js"></script>
 <style>
-  :root { --bg:#050507; --txt:#f3f4f6; --muted:#cbd5e1; --card:rgba(14,17,23,.82); --line:rgba(226,232,240,.2); --acc:#7dd3fc; --ok:#4ade80; --no:#f87171; }
-  [data-theme="light"] { --bg:#f4f6f9; --txt:#111318; --muted:#374151; --card:rgba(255,255,255,.9); --line:rgba(100,116,139,.35); }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--txt); font-family:Inter,Arial,sans-serif; min-height:100vh; }
-  h1,h2,h3 { font-family:Cinzel,Georgia,serif; letter-spacing:.06em; }
-  header.top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 5%; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
-  header.top img { height:38px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin:16px 0; }
-  .narrow { max-width:380px; margin:60px auto; }
-  input, select, textarea { font:inherit; color:var(--txt); background:transparent; border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
-  textarea { width:100%; min-height:200px; font-family:monospace; font-size:.85rem; }
-  button { font:600 .8rem Inter,Arial,sans-serif; color:var(--txt); background:transparent; border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; }
-  button:hover { border-color:var(--acc); }
-  button.primary { background:linear-gradient(90deg,#7dd3fc,#fff,#e879f9); color:#0b0d12; border:none; }
-  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-  .tabs button.on { border-color:var(--acc); color:var(--acc); }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0; }
-  .row input { flex:1; min-width:180px; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--muted); font-weight:600; }
-  td.acc { white-space:nowrap; }
-  td.acc button { margin-right:4px; }
-  .ok { color:var(--ok); } .no { color:var(--no); }
-  .muted { color:var(--muted); font-size:.85rem; }
-  .barra { display:grid; grid-template-columns:200px 1fr 60px; gap:10px; align-items:center; margin:6px 0; font-size:.9rem; }
-  .pista { height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
-  .pista > div { height:100%; background:linear-gradient(90deg,#7dd3fc,#e879f9); }
-  .modal { position:fixed; inset:0; z-index:9000; background:rgba(5,5,7,.7); display:flex; align-items:center; justify-content:center; padding:16px; }
-  .modal[hidden] { display:none; }
-  .modal .box { position:relative; background:var(--bg); border:1px solid var(--line); border-radius:18px; padding:18px; width:100%; max-width:520px; max-height:92vh; overflow:auto; }
-  .modal .x { position:absolute; right:10px; top:10px; }
-  [hidden] { display:none !important; }
+  /* Sistema de diseño del sitio */
+  :root {
+    --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
+    --accent-color: #7dd3fc; --accent-secondary: #e879f9; --gold: #fbbf24;
+    --bg-main: #f4f6f9; --text-main: #111318; --text-muted: #374151;
+    --nav-bg: rgba(244,246,249,.92); --card-bg: rgba(255,255,255,.86);
+    --border-color: rgba(100,116,139,.35); --input-bg: rgba(255,255,255,.92);
+    --blend-black-bg: multiply; --bg-layer-opacity: .22; --ok: #15803d; --no: #b91c1c;
+  }
+  [data-theme="dark"] {
+    --bg-main: #050507; --text-main: #f3f4f6; --text-muted: #cbd5e1;
+    --nav-bg: rgba(5,5,7,.88); --card-bg: rgba(14,17,23,.78);
+    --border-color: rgba(226,232,240,.22); --input-bg: rgba(7,9,13,.85);
+    --blend-black-bg: screen; --bg-layer-opacity: .45; --ok: #4ade80; --no: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; position: relative; overflow-x: hidden; background-color: var(--bg-main); color: var(--text-main); font-family: 'Inter', Arial, sans-serif; transition: background-color .35s ease, color .35s ease; }
+  h1, h2, h3, .font-gala { font-family: 'Cinzel', 'Montserrat', serif; letter-spacing: .08em; }
+  h2 { font-size: 1.15rem; text-transform: uppercase; margin: 0 0 12px; }
+  .chrome-text { background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(148,163,184,.3)); }
+
+  /* Fondo: imagen del sitio + video en bucle */
+  #single-page-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; background-image: url('fondo.207-1.jpeg'); background-position: center; background-repeat: no-repeat; background-size: cover; mix-blend-mode: var(--blend-black-bg); opacity: var(--bg-layer-opacity); pointer-events: none; z-index: 0; }
+  #bg-video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 0; pointer-events: none; }
+  #bg-video-overlay { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--bg-main); opacity: .6; }
+  .ambient-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 20% 20%, rgba(125,211,252,.14) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(232,121,249,.12) 0%, transparent 45%); }
+
+  /* Encabezado (igual que el del sitio) */
+  .top-header { position: relative; z-index: 20; width: 100%; padding: 1rem 5%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-color); }
+  .brand-link { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); }
+  .nav-logo-img { height: 44px; width: auto; max-width: 185px; object-fit: contain; display: block; mix-blend-mode: var(--blend-black-bg); }
+  .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ctrl-btn { background: rgba(255,255,255,.05); border: 1px solid var(--border-color); color: var(--text-main); min-width: 36px; height: 36px; padding: 0 11px; border-radius: 6px; font-size: .82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .25s cubic-bezier(.22,1,.36,1); }
+  .ctrl-btn:hover { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); transform: translateY(-2px); }
+
+  main { position: relative; z-index: 10; max-width: 1140px; margin: 0 auto; padding: 28px 18px 56px; }
+
+  /* Tarjetas de vidrio */
+  .card { background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border-color); border-radius: 18px; padding: 20px; margin: 16px 0; box-shadow: 0 18px 46px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); transition: border-color .35s ease; }
+  .card:hover { border-color: rgba(125,211,252,.45); }
+  .narrow { max-width: 400px; margin: 70px auto; text-align: center; }
+  .narrow .row { justify-content: center; }
+  .narrow form { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Pestañas */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .tabs button { border-radius: 999px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+  .tabs button.on { border-color: var(--accent-color); color: var(--accent-color); background: rgba(125,211,252,.1); }
+
+  /* Campos y botones */
+  input, select, textarea { font: inherit; color: var(--text-main); background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 11px 13px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+  textarea { width: 100%; min-height: 200px; font-family: monospace; font-size: .85rem; }
+  button { font: 600 .74rem 'Inter', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--text-main); background: rgba(255,255,255,.05); border: 1px solid var(--border-color); border-radius: 10px; padding: 9px 13px; cursor: pointer; transition: transform .2s ease, border-color .2s ease, filter .2s ease; }
+  button:hover { border-color: var(--accent-color); transform: translateY(-1px); }
+  button.primary { background: linear-gradient(90deg, #7dd3fc, #ffffff, #e879f9); color: #0b0d12; border: none; box-shadow: 0 0 20px rgba(56,189,248,.25); font-family: 'Cinzel', serif; font-size: .8rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .row input { flex: 1; min-width: 180px; }
+
+  /* Tablas */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+  th { color: var(--text-muted); font-weight: 600; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+  td.acc { white-space: nowrap; }
+  td.acc button { margin-right: 4px; }
+  code { font-size: .8rem; color: var(--accent-color); }
+  .ok { color: var(--ok); font-weight: 600; } .no { color: var(--no); font-weight: 600; }
+  .muted { color: var(--text-muted); font-size: .85rem; }
+
+  /* Votos */
+  .barra { display: grid; grid-template-columns: 200px 1fr 60px; gap: 10px; align-items: center; margin: 8px 0; font-size: .9rem; }
+  .pista { height: 10px; background: var(--border-color); border-radius: 6px; overflow: hidden; }
+  .pista > div { height: 100%; background: linear-gradient(90deg, #7dd3fc, #e879f9); }
+
+  /* Ventana de pase */
+  .modal { position: fixed; inset: 0; z-index: 9000; background: rgba(5,5,7,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal .box { position: relative; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 18px; padding: 18px; width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; box-shadow: 0 18px 46px rgba(0,0,0,.5); }
+  .modal .x { position: absolute; right: 10px; top: 10px; min-width: 34px; height: 34px; padding: 0; }
+  [hidden] { display: none !important; }
+
+  /* Movimiento reducido: sin video */
+  @media (prefers-reduced-motion: reduce) { #bg-video { display: none; } * { transition-duration: .01ms !important; } }
+  @media (max-width: 640px) { .barra { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div style="display:flex;align-items:center;gap:12px;"><img src="logotipo-2.jpeg" alt="Daydreamers Awards"><strong>Panel admin</strong></div>
-  <div><span id="quien" class="muted"></span> <button id="salir" hidden>Cerrar sesión</button></div>
+<!-- Fondo: imagen del sitio + video en bucle -->
+<div id="single-page-bg" aria-hidden="true"></div>
+<video id="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture>
+  <source src="video-fondo.mp4" type="video/mp4">
+</video>
+<div id="bg-video-overlay" aria-hidden="true"></div>
+<div class="ambient-glow" aria-hidden="true"></div>
+
+<header class="top-header">
+  <a href="index.html" class="brand-link" aria-label="Daydreamers Awards">
+    <img src="logotipo-2.jpeg" alt="Daydreamers Awards" class="nav-logo-img">
+    <span class="font-gala" style="font-size:.9rem;letter-spacing:.14em;text-transform:uppercase;">Panel admin</span>
+  </a>
+  <div class="header-controls">
+    <span id="quien" class="muted"></span>
+    <button id="salir" class="ctrl-btn" hidden style="width:auto;padding:0 14px;">Cerrar sesión</button>
+    <button id="themeToggle" class="ctrl-btn" type="button" aria-label="Tema"><i class="fas fa-sun"></i></button>
+  </div>
 </header>
 
 <main style="max-width:1100px;margin:0 auto;padding:0 16px 40px;">
@@ -78,6 +143,7 @@
       <button data-tab="log">Registro</button>
     </nav>
 
+    <!-- PASES -->
     <div data-sec="pases" class="card">
       <h2>Pases</h2>
       <div class="row">
@@ -93,6 +159,7 @@
       </div>
     </div>
 
+    <!-- ENLACES -->
     <div data-sec="enlaces" class="card" hidden>
       <h2>Enlaces de los pases</h2>
       <p class="muted">Se guardan en un documento privado. Cada pase nuevo recibe estos enlaces automáticamente. Para cambiar los de los pases que ya existen, guarda y luego pulsa "Aplicar a pases existentes".</p>
@@ -109,6 +176,7 @@
       </div>
     </div>
 
+    <!-- BENEFICIOS -->
     <div data-sec="beneficios" class="card" hidden>
       <h2>Beneficios que ve cada rol</h2>
       <p class="muted">Lista de elementos por rol. Cada elemento: <code>icon</code> (por ejemplo fa-trophy), <code>title_es</code>, <code>text_es</code>, <code>title_en</code>, <code>text_en</code> y, opcional, <code>req</code>: <code>kitUrl</code>, <code>vipGroupLink</code>, <code>assetsUrl</code>, <code>sneakPeeksUrl</code> o <code>countdown</code>. Si el beneficio tiene <code>req</code>, solo se muestra cuando el pase tiene ese dato. Si una lista queda vacía, ese rol no verá beneficios.</p>
@@ -116,6 +184,7 @@
       <div class="row"><button class="primary" id="bGuardar">Guardar beneficios</button></div>
     </div>
 
+    <!-- COLABORADORES Y NOMINADOS -->
     <div data-sec="gente" class="card" hidden>
       <h2>Colaboradores</h2>
       <div style="overflow:auto;">
@@ -134,6 +203,7 @@
       <p class="muted">"Tiene pase" busca un pase de nominado con el mismo nombre. Si ya tiene uno, puedes generar otro, pero el anterior sigue activo hasta que lo revoques.</p>
     </div>
 
+    <!-- VOTOS EN VIVO -->
     <div data-sec="votos" class="card" hidden>
       <h2>Votos en vivo</h2>
       <p class="muted">Solo visible para el admin. Se actualiza en tiempo real.</p>
@@ -141,6 +211,7 @@
       <div id="vLista"></div>
     </div>
 
+    <!-- SUSCRIPTORES -->
     <div data-sec="susc" class="card" hidden>
       <h2>Suscriptores</h2>
       <div class="row">
@@ -155,6 +226,7 @@
       </div>
     </div>
 
+    <!-- EXPORTAR -->
     <div data-sec="exportar" class="card" hidden>
       <h2>Exportar a Excel (CSV)</h2>
       <div class="row">
@@ -167,6 +239,7 @@
       <p class="muted">Los archivos incluyen datos personales de suscriptores; guárdalos con cuidado.</p>
     </div>
 
+    <!-- REGISTRO -->
     <div data-sec="log" class="card" hidden>
       <h2>Registro de cambios</h2>
       <p class="muted">Últimos 100 cambios hechos desde este panel.</p>
@@ -231,12 +304,22 @@ async function intentar(fn) {
   catch (e) { console.error(e); await sitioAviso(e.code === 'permission-denied' ? 'No tienes permiso para esta acción. Revisa que tu cuenta sea de admin.' : 'Ocurrió un error: ' + (e.message || e)); }
 }
 
+// ---------- Acceso ----------
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   try { await signInWithEmailAndPassword(auth, $('#lEmail').value.trim(), $('#lPass').value); }
   catch (err) { await sitioAviso('Correo o contraseña incorrectos.'); }
 });
 $('#salir').onclick = () => signOut(auth);
+const temaGuardado = localStorage.getItem('dda_admin_theme');
+if (temaGuardado) document.documentElement.setAttribute('data-theme', temaGuardado);
+$('#themeToggle').onclick = () => {
+  const claro = document.documentElement.getAttribute('data-theme') === 'light';
+  const nuevo = claro ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', nuevo);
+  localStorage.setItem('dda_admin_theme', nuevo);
+  $('#themeToggle i').className = nuevo === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+};
 onAuthStateChanged(auth, user => {
   const ok = !!(user && user.email);
   $('#login').hidden = ok; $('#panel').hidden = !ok; $('#salir').hidden = !ok;
@@ -244,6 +327,7 @@ onAuthStateChanged(auth, user => {
   if (ok) cargarSeccion('pases');
 });
 
+// ---------- Pestañas ----------
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== b.dataset.tab);
@@ -259,6 +343,7 @@ function cargarSeccion(tab) {
   if (tab === 'log') return intentar(cargarLog);
 }
 
+// ---------- Pases ----------
 let pases = [];
 async function cargarPases() {
   const snap = await getDocs(collection(db, ...P('passes_2027')));
@@ -319,6 +404,7 @@ async function generarPase(role, name, category) {
   });
 }
 
+// ---------- Enlaces ----------
 async function cargarEnlaces() {
   const snap = await getDoc(docRef('awards_private', 'pass_links'));
   const d = snap.exists() ? snap.data() : {};
@@ -354,6 +440,7 @@ $('#eAplicar').onclick = () => intentar(async () => {
   await sitioAviso(`Pases actualizados: ${r.actualizados}. Omitidos: ${r.omitidos.length}.`);
 });
 
+// ---------- Beneficios ----------
 async function cargarBeneficios() {
   const snap = await getDoc(docRef('awards_settings', 'benefits'));
   $('#bJson').value = snap.exists() ? JSON.stringify(snap.data(), null, 2)
@@ -369,6 +456,7 @@ $('#bGuardar').onclick = () => intentar(async () => {
   await sitioAviso('Beneficios guardados.');
 });
 
+// ---------- Colaboradores y nominados ----------
 let colabs = [], noms = [];
 async function cargarGente() {
   const [cs, ns] = await Promise.all([getDocs(collection(db, ...P('awards_colaboradores'))), getDocs(collection(db, ...P('awards_nominees')))]);
@@ -413,6 +501,7 @@ $('#nTabla').addEventListener('click', e => intentar(async () => {
   await generarPase('nominee', n.nombre, n.categoria);
 }));
 
+// ---------- Votos en vivo ----------
 let desVotos = null;
 function iniciarVotos() {
   if (desVotos) return;
@@ -437,6 +526,7 @@ function pintarVotos(datos) {
   $('#vTotal').textContent = `Total: ${datos.reduce((s, n) => s + (n.votos || 0), 0)} votos`;
 }
 
+// ---------- Suscriptores ----------
 let subs = [];
 async function cargarSusc() {
   const snap = await getDocs(collection(db, ...P('awards_subscribers')));
@@ -464,6 +554,7 @@ $('#sTabla').addEventListener('click', e => intentar(async () => {
   await cargarSusc();
 }));
 
+// ---------- Exportar ----------
 $('#xPases').onclick = () => intentar(async () => {
   const s = await getDocs(collection(db, ...P('passes_2027')));
   descargarCSV('pases.csv', ['Código', 'Rol', 'Nombre', 'Categoría / área', 'Estado', 'Activo', 'Fecha'],
@@ -502,6 +593,7 @@ $('#xVotos').onclick = () => intentar(async () => {
   await registrar('Exportación', 'Resultados de votación');
 });
 
+// ---------- Registro ----------
 async function cargarLog() {
   const s = await getDocs(query(collection(db, ...P('awards_log')), orderBy('fecha', 'desc'), limit(100)));
   $('#lTabla').innerHTML = s.docs.map(d => {
