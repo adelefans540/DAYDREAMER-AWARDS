@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Daydreamers Awards · Panel admin</title>
+<link rel="icon" type="image/jpeg" href="logotipo-2.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="passes.js"></script>
+<script src="sitio-ui.js"></script>
+<style>
+  :root { --bg:#050507; --txt:#f3f4f6; --muted:#cbd5e1; --card:rgba(14,17,23,.82); --line:rgba(226,232,240,.2); --acc:#7dd3fc; --ok:#4ade80; --no:#f87171; }
+  [data-theme="light"] { --bg:#f4f6f9; --txt:#111318; --muted:#374151; --card:rgba(255,255,255,.9); --line:rgba(100,116,139,.35); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:Inter,Arial,sans-serif; min-height:100vh; }
+  h1,h2,h3 { font-family:Cinzel,Georgia,serif; letter-spacing:.06em; }
+  header.top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 5%; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
+  header.top img { height:38px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin:16px 0; }
+  .narrow { max-width:380px; margin:60px auto; }
+  input, select, textarea { font:inherit; color:var(--txt); background:transparent; border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+  textarea { width:100%; min-height:200px; font-family:monospace; font-size:.85rem; }
+  button { font:600 .8rem Inter,Arial,sans-serif; color:var(--txt); background:transparent; border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:linear-gradient(90deg,#7dd3fc,#fff,#e879f9); color:#0b0d12; border:none; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .tabs button.on { border-color:var(--acc); color:var(--acc); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .row input { flex:1; min-width:180px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; }
+  td.acc { white-space:nowrap; }
+  td.acc button { margin-right:4px; }
+  .ok { color:var(--ok); } .no { color:var(--no); }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .barra { display:grid; grid-template-columns:200px 1fr 60px; gap:10px; align-items:center; margin:6px 0; font-size:.9rem; }
+  .pista { height:10px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .pista > div { height:100%; background:linear-gradient(90deg,#7dd3fc,#e879f9); }
+  .modal { position:fixed; inset:0; z-index:9000; background:rgba(5,5,7,.7); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal[hidden] { display:none; }
+  .modal .box { position:relative; background:var(--bg); border:1px solid var(--line); border-radius:18px; padding:18px; width:100%; max-width:520px; max-height:92vh; overflow:auto; }
+  .modal .x { position:absolute; right:10px; top:10px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px;"><img src="logotipo-2.jpeg" alt="Daydreamers Awards"><strong>Panel admin</strong></div>
+  <div><span id="quien" class="muted"></span> <button id="salir" hidden>Cerrar sesión</button></div>
+</header>
+
+<main style="max-width:1100px;margin:0 auto;padding:0 16px 40px;">
+
+  <section id="login" class="card narrow">
+    <h2 style="text-align:center;">Acceso admin</h2>
+    <form id="loginForm">
+      <div class="row"><input id="lEmail" type="email" placeholder="Correo" autocomplete="username" required></div>
+      <div class="row"><input id="lPass" type="password" placeholder="Contraseña" autocomplete="current-password" required></div>
+      <div class="row"><button class="primary" type="submit" style="width:100%;">Entrar</button></div>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <nav class="tabs">
+      <button data-tab="pases" class="on">Pases</button>
+      <button data-tab="enlaces">Enlaces de pases</button>
+      <button data-tab="beneficios">Beneficios</button>
+      <button data-tab="gente">Colaboradores y nominados</button>
+      <button data-tab="votos">Votos en vivo</button>
+      <button data-tab="susc">Suscriptores</button>
+      <button data-tab="exportar">Exportar</button>
+      <button data-tab="log">Registro</button>
+    </nav>
+
+    <div data-sec="pases" class="card">
+      <h2>Pases</h2>
+      <div class="row">
+        <input id="pBuscar" placeholder="Buscar por nombre, categoría o código">
+        <select id="pRol"><option value="all">Todos</option><option value="nominee">Nominados</option><option value="collaborator">Colaboradores</option></select>
+        <span id="pCuenta" class="muted"></span>
+      </div>
+      <div style="overflow:auto;">
+        <table>
+          <thead><tr><th>Nombre</th><th>Rol</th><th>Categoría / área</th><th>Estado</th><th>Código</th><th>Activo</th><th></th></tr></thead>
+          <tbody id="pTabla"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div data-sec="enlaces" class="card" hidden>
+      <h2>Enlaces de los pases</h2>
+      <p class="muted">Se guardan en un documento privado. Cada pase nuevo recibe estos enlaces automáticamente. Para cambiar los de los pases que ya existen, guarda y luego pulsa "Aplicar a pases existentes".</p>
+      <h3>Colaboradores</h3>
+      <div class="row"><input id="eAssets" placeholder="Materiales oficiales (https://…)"></div>
+      <div class="row"><input id="eGroupC" placeholder="Grupo del equipo (https://…)"></div>
+      <div class="row"><input id="eSneak" placeholder="Adelantos exclusivos (https://…)"></div>
+      <h3>Nominados</h3>
+      <div class="row"><input id="eGroupN" placeholder="Comunidad de nominados (https://…)"></div>
+      <div class="row"><input id="eKit" placeholder="Kit de promoción (https://…)"></div>
+      <div class="row">
+        <button class="primary" id="eGuardar">Guardar enlaces</button>
+        <button id="eAplicar">Aplicar a pases existentes</button>
+      </div>
+    </div>
+
+    <div data-sec="beneficios" class="card" hidden>
+      <h2>Beneficios que ve cada rol</h2>
+      <p class="muted">Lista de elementos por rol. Cada elemento: <code>icon</code> (por ejemplo fa-trophy), <code>title_es</code>, <code>text_es</code>, <code>title_en</code>, <code>text_en</code> y, opcional, <code>req</code>: <code>kitUrl</code>, <code>vipGroupLink</code>, <code>assetsUrl</code>, <code>sneakPeeksUrl</code> o <code>countdown</code>. Si el beneficio tiene <code>req</code>, solo se muestra cuando el pase tiene ese dato. Si una lista queda vacía, ese rol no verá beneficios.</p>
+      <textarea id="bJson" spellcheck="false"></textarea>
+      <div class="row"><button class="primary" id="bGuardar">Guardar beneficios</button></div>
+    </div>
+
+    <div data-sec="gente" class="card" hidden>
+      <h2>Colaboradores</h2>
+      <div style="overflow:auto;">
+        <table>
+          <thead><tr><th>Nombre</th><th>Enlace</th><th></th></tr></thead>
+          <tbody id="cTabla"></tbody>
+        </table>
+      </div>
+      <h2 style="margin-top:28px;">Nominados</h2>
+      <div style="overflow:auto;">
+        <table>
+          <thead><tr><th>Nombre</th><th>Categoría</th><th>Votos</th><th>Pase</th><th></th></tr></thead>
+          <tbody id="nTabla"></tbody>
+        </table>
+      </div>
+      <p class="muted">"Tiene pase" busca un pase de nominado con el mismo nombre. Si ya tiene uno, puedes generar otro, pero el anterior sigue activo hasta que lo revoques.</p>
+    </div>
+
+    <div data-sec="votos" class="card" hidden>
+      <h2>Votos en vivo</h2>
+      <p class="muted">Solo visible para el admin. Se actualiza en tiempo real.</p>
+      <p id="vTotal" class="muted"></p>
+      <div id="vLista"></div>
+    </div>
+
+    <div data-sec="susc" class="card" hidden>
+      <h2>Suscriptores</h2>
+      <div class="row">
+        <input id="sBuscar" placeholder="Buscar correo">
+        <span id="sCuenta" class="muted"></span>
+      </div>
+      <div style="overflow:auto;">
+        <table>
+          <thead><tr><th>Correo</th><th>Fecha</th><th>Origen</th><th>Consentimiento</th><th></th></tr></thead>
+          <tbody id="sTabla"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div data-sec="exportar" class="card" hidden>
+      <h2>Exportar a Excel (CSV)</h2>
+      <div class="row">
+        <button id="xPases">Pases</button>
+        <button id="xNominados">Nominados</button>
+        <button id="xColab">Colaboradores</button>
+        <button id="xSusc">Suscriptores (sin repetidos)</button>
+        <button id="xVotos">Resultados de votación</button>
+      </div>
+      <p class="muted">Los archivos incluyen datos personales de suscriptores; guárdalos con cuidado.</p>
+    </div>
+
+    <div data-sec="log" class="card" hidden>
+      <h2>Registro de cambios</h2>
+      <p class="muted">Últimos 100 cambios hechos desde este panel.</p>
+      <div style="overflow:auto;">
+        <table>
+          <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead>
+          <tbody id="lTabla"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="box">
+    <button class="x" id="mClose" aria-label="Cerrar">✕</button>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAAW-bBHn7MXXJNsVW0EAiH5kf69C9DAeg",
+  authDomain: "app-de-proyectos-3279c.firebaseapp.com",
+  projectId: "app-de-proyectos-3279c",
+  storageBucket: "app-de-proyectos-3279c.firebasestorage.app",
+  messagingSenderId: "1055271736396",
+  appId: "1:1055271736396:web:e486e47d23f1c6420f50e9",
+  measurementId: "G-09W0G43NXG"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const APP = 'adele-fans-app';
+const P = (...r) => ['artifacts', APP, 'public', 'data', ...r];
+const store = { db, appId: APP, doc, setDoc, getDoc, getDocs, collection, updateDoc };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const httpsOk = u => /^https:\/\//i.test(String(u || '').trim());
+const csvCell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+const docRef = (...r) => doc(db, ...P(...r));
+
+function descargarCSV(nombre, cabecera, filas) {
+  const txt = '\ufeff' + [cabecera, ...filas].map(f => f.map(csvCell).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = nombre; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function registrar(accion, detalle) {
+  try {
+    await addDoc(collection(db, ...P('awards_log')), { accion, detalle: String(detalle || ''), email: auth.currentUser?.email || '', fecha: new Date().toISOString() });
+  } catch (e) { console.warn('No se registró el cambio:', e); }
+}
+async function intentar(fn) {
+  try { return await fn(); }
+  catch (e) { console.error(e); await sitioAviso(e.code === 'permission-denied' ? 'No tienes permiso para esta acción. Revisa que tu cuenta sea de admin.' : 'Ocurrió un error: ' + (e.message || e)); }
+}
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await signInWithEmailAndPassword(auth, $('#lEmail').value.trim(), $('#lPass').value); }
+  catch (err) { await sitioAviso('Correo o contraseña incorrectos.'); }
+});
+$('#salir').onclick = () => signOut(auth);
+onAuthStateChanged(auth, user => {
+  const ok = !!(user && user.email);
+  $('#login').hidden = ok; $('#panel').hidden = !ok; $('#salir').hidden = !ok;
+  $('#quien').textContent = ok ? user.email : '';
+  if (ok) cargarSeccion('pases');
+});
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== b.dataset.tab);
+  cargarSeccion(b.dataset.tab);
+});
+function cargarSeccion(tab) {
+  if (tab === 'pases') return intentar(cargarPases);
+  if (tab === 'enlaces') return intentar(cargarEnlaces);
+  if (tab === 'beneficios') return intentar(cargarBeneficios);
+  if (tab === 'gente') return intentar(async () => { await cargarPases(); await cargarGente(); });
+  if (tab === 'votos') return intentar(iniciarVotos);
+  if (tab === 'susc') return intentar(cargarSusc);
+  if (tab === 'log') return intentar(cargarLog);
+}
+
+let pases = [];
+async function cargarPases() {
+  const snap = await getDocs(collection(db, ...P('passes_2027')));
+  pases = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  pintarPases();
+}
+function pintarPases() {
+  const q = norm($('#pBuscar').value), rol = $('#pRol').value;
+  const lista = pases
+    .filter(p => (rol === 'all' || p.role === rol) && norm([p.name, p.category, p.code].join(' ')).includes(q))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  $('#pTabla').innerHTML = lista.map(p => `<tr>
+      <td>${esc(p.name)}</td>
+      <td>${p.role === 'nominee' ? 'Nominado' : 'Colaborador'}</td>
+      <td>${esc(p.category)}</td>
+      <td><select data-act="estado" data-id="${esc(p.id)}">${['Nominated', 'Winner', 'Official Staff'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td><code>${esc(p.code)}</code></td>
+      <td>${p.active ? '<span class="ok">Activo</span>' : '<span class="no">Revocado</span>'}</td>
+      <td class="acc"><button data-act="ver" data-id="${esc(p.id)}">Ver</button><button data-act="activo" data-id="${esc(p.id)}">${p.active ? 'Revocar' : 'Reactivar'}</button></td>
+    </tr>`).join('') || '<tr><td colspan="7" class="muted">Sin resultados</td></tr>';
+  $('#pCuenta').textContent = `${lista.length} de ${pases.length} pases`;
+}
+$('#pBuscar').addEventListener('input', pintarPases);
+$('#pRol').addEventListener('change', pintarPases);
+$('#pTabla').addEventListener('click', e => intentar(async () => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = pases.find(x => x.id === b.dataset.id); if (!p) return;
+  if (b.dataset.act === 'ver') return abrirPase(p);
+  if (b.dataset.act === 'activo') {
+    const nuevo = !p.active;
+    if (!nuevo && !(await sitioConfirmar(`¿Revocar el pase de ${p.name}? La persona dejará de poder verlo.`))) return;
+    await updateDoc(docRef('passes_2027', p.id), { active: nuevo });
+    await registrar(nuevo ? 'Pase reactivado' : 'Pase revocado', `${p.code} · ${p.name}`);
+    await cargarPases();
+  }
+}));
+$('#pTabla').addEventListener('change', e => intentar(async () => {
+  const s = e.target; if (s.dataset.act !== 'estado') return;
+  const p = pases.find(x => x.id === s.dataset.id); if (!p) return;
+  await updateDoc(docRef('passes_2027', p.id), { status: s.value });
+  await registrar('Estado de pase cambiado', `${p.code} → ${s.value}`);
+  p.status = s.value;
+}));
+function abrirPase(p) {
+  const cont = document.createElement('div');
+  $('#mBody').replaceChildren(cont);
+  $('#modal').hidden = false;
+  Pases.mostrar(cont, { code: p.code, role: p.role, name: p.name, category: p.category });
+}
+$('#mClose').onclick = () => { $('#modal').hidden = true; };
+async function generarPase(role, name, category) {
+  return intentar(async () => {
+    const code = await Pases.crear(store, { role, name, category });
+    await registrar('Pase generado', `${code} · ${name}`);
+    await cargarPases();
+    abrirPase({ code, role, name, category, active: true });
+    await sitioAviso('Pase creado. Usa el QR o el mensaje para enviarlo.');
+  });
+}
+
+async function cargarEnlaces() {
+  const snap = await getDoc(docRef('awards_private', 'pass_links'));
+  const d = snap.exists() ? snap.data() : {};
+  const c = d.collaborator || {}, n = d.nominee || {};
+  $('#eAssets').value = c.assetsUrl || ''; $('#eGroupC').value = c.vipGroupLink || ''; $('#eSneak').value = c.sneakPeeksUrl || '';
+  $('#eGroupN').value = n.vipGroupLink || ''; $('#eKit').value = n.kitUrl || '';
+}
+function bloqueEnlaces(campos) {
+  const out = {};
+  for (const [k, v] of Object.entries(campos)) {
+    const t = String(v || '').trim();
+    if (!t) continue;
+    if (!httpsOk(t)) throw new Error(`El enlace de "${k}" debe empezar con https://`);
+    out[k] = t;
+  }
+  return out;
+}
+$('#eGuardar').onclick = () => intentar(async () => {
+  let datos;
+  try {
+    datos = {
+      collaborator: bloqueEnlaces({ assetsUrl: $('#eAssets').value, vipGroupLink: $('#eGroupC').value, sneakPeeksUrl: $('#eSneak').value }),
+      nominee: bloqueEnlaces({ vipGroupLink: $('#eGroupN').value, kitUrl: $('#eKit').value })
+    };
+  } catch (err) { return sitioAviso(err.message); }
+  await setDoc(docRef('awards_private', 'pass_links'), datos);
+  await registrar('Enlaces de pases guardados', '');
+  await sitioAviso('Enlaces guardados. Pulsa "Aplicar a pases existentes" para copiarlos a los pases.');
+});
+$('#eAplicar').onclick = () => intentar(async () => {
+  const r = await Pases.aplicarEnlacesAPases(store);
+  await registrar('Enlaces aplicados a pases', `${r.actualizados} pases actualizados`);
+  await sitioAviso(`Pases actualizados: ${r.actualizados}. Omitidos: ${r.omitidos.length}.`);
+});
+
+async function cargarBeneficios() {
+  const snap = await getDoc(docRef('awards_settings', 'benefits'));
+  $('#bJson').value = snap.exists() ? JSON.stringify(snap.data(), null, 2)
+    : '{\n  "nominee": [],\n  "collaborator": []\n}';
+}
+$('#bGuardar').onclick = () => intentar(async () => {
+  let obj;
+  try { obj = JSON.parse($('#bJson').value); }
+  catch (e) { return sitioAviso('El texto no es un JSON válido: ' + e.message); }
+  if (!Array.isArray(obj.nominee) || !Array.isArray(obj.collaborator)) return sitioAviso('Debe tener las listas "nominee" y "collaborator".');
+  await setDoc(docRef('awards_settings', 'benefits'), obj);
+  await registrar('Beneficios actualizados', `${obj.nominee.length} nominado / ${obj.collaborator.length} colaborador`);
+  await sitioAviso('Beneficios guardados.');
+});
+
+let colabs = [], noms = [];
+async function cargarGente() {
+  const [cs, ns] = await Promise.all([getDocs(collection(db, ...P('awards_colaboradores'))), getDocs(collection(db, ...P('awards_nominees')))]);
+  colabs = cs.docs.map(d => ({ id: d.id, ...d.data() }));
+  noms = ns.docs.map(d => ({ id: d.id, ...d.data() }));
+  $('#cTabla').innerHTML = colabs.map(c => `<tr>
+      <td>${esc(c.nombre)}</td><td class="muted">${esc(c.enlace)}</td>
+      <td class="acc"><button data-g="editar" data-id="${esc(c.id)}">Editar</button><button data-g="pase-c" data-id="${esc(c.id)}">Generar pase</button><button data-g="borrar" data-id="${esc(c.id)}">Eliminar</button></td>
+    </tr>`).join('') || '<tr><td colspan="3" class="muted">Sin colaboradores</td></tr>';
+  $('#nTabla').innerHTML = noms.map(n => {
+    const tiene = pases.some(p => p.role === 'nominee' && norm(p.name) === norm(n.nombre));
+    return `<tr><td>${esc(n.nombre)}</td><td>${esc(n.categoria)}</td><td>${n.votos || 0}</td>
+      <td>${tiene ? '<span class="ok">Tiene pase</span>' : '<span class="no">Sin pase</span>'}</td>
+      <td class="acc"><button data-g="pase-n" data-id="${esc(n.id)}">Generar pase</button></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">Sin nominados</td></tr>';
+}
+$('#cTabla').addEventListener('click', e => intentar(async () => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = colabs.find(x => x.id === b.dataset.id); if (!c) return;
+  if (b.dataset.g === 'editar') {
+    const nombre = await sitioPedir('Nombre del colaborador', c.nombre); if (nombre === null) return;
+    const enlace = await sitioPedir('Enlace del colaborador (https://…)', c.enlace); if (enlace === null) return;
+    if (enlace && !httpsOk(enlace)) return sitioAviso('El enlace debe empezar con https://');
+    await updateDoc(docRef('awards_colaboradores', c.id), { nombre: nombre.trim(), enlace: enlace.trim() });
+    await registrar('Colaborador editado', nombre.trim());
+    await cargarGente();
+  }
+  if (b.dataset.g === 'borrar') {
+    if (!(await sitioConfirmar(`¿Eliminar a ${c.nombre} de la lista de colaboradores?`))) return;
+    await deleteDoc(docRef('awards_colaboradores', c.id));
+    await registrar('Colaborador eliminado', c.nombre);
+    await cargarGente();
+  }
+  if (b.dataset.g === 'pase-c') {
+    const area = (await sitioPedir('Área del colaborador (por ejemplo: Diseño, Curación, Difusión)', 'Staff')) || 'Staff';
+    await generarPase('collaborator', c.nombre, area);
+  }
+}));
+$('#nTabla').addEventListener('click', e => intentar(async () => {
+  const b = e.target.closest('button'); if (!b || b.dataset.g !== 'pase-n') return;
+  const n = noms.find(x => x.id === b.dataset.id); if (!n) return;
+  await generarPase('nominee', n.nombre, n.categoria);
+}));
+
+let desVotos = null;
+function iniciarVotos() {
+  if (desVotos) return;
+  desVotos = onSnapshot(collection(db, ...P('awards_nominees')), snap => {
+    pintarVotos(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+  }, err => sitioAviso('No se pudieron leer los votos: ' + err.message));
+}
+function pintarVotos(datos) {
+  const cats = {};
+  datos.forEach(n => { const c = String(n.categoria || 'Sin categoría').toUpperCase(); (cats[c] ||= []).push(n); });
+  let html = '';
+  for (const [c, lista] of Object.entries(cats)) {
+    lista.sort((a, b) => (b.votos || 0) - (a.votos || 0));
+    const max = Math.max(1, ...lista.map(n => n.votos || 0));
+    const total = lista.reduce((s, n) => s + (n.votos || 0), 0);
+    html += `<h3 style="margin-top:20px;">${esc(c)} · ${total} votos</h3>` + lista.map(n => `
+      <div class="barra"><span>${esc(n.nombre)}</span>
+        <div class="pista"><div style="width:${((n.votos || 0) / max) * 100}%"></div></div>
+        <b>${n.votos || 0}</b></div>`).join('');
+  }
+  $('#vLista').innerHTML = html || '<p class="muted">Sin nominados.</p>';
+  $('#vTotal').textContent = `Total: ${datos.reduce((s, n) => s + (n.votos || 0), 0)} votos`;
+}
+
+let subs = [];
+async function cargarSusc() {
+  const snap = await getDocs(collection(db, ...P('awards_subscribers')));
+  subs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  pintarSusc();
+}
+function pintarSusc() {
+  const q = norm($('#sBuscar').value);
+  const lista = subs.filter(s => norm(s.email).includes(q)).sort((a, b) => String(a.email).localeCompare(String(b.email)));
+  const unicos = new Set(subs.map(s => String(s.email || '').toLowerCase())).size;
+  $('#sCuenta').textContent = `${subs.length} registros · ${unicos} correos únicos`;
+  $('#sTabla').innerHTML = lista.map(s => `<tr>
+      <td>${esc(s.email)}</td><td>${esc(String(s.fechaRegistro || '').slice(0, 10))}</td>
+      <td>${esc(s.source || '—')}</td><td>${s.consentimiento ? 'Sí' : 'No'}</td>
+      <td class="acc"><button data-s="borrar" data-id="${esc(s.id)}">Dar de baja</button></td></tr>`).join('')
+    || '<tr><td colspan="5" class="muted">Sin resultados</td></tr>';
+}
+$('#sBuscar').addEventListener('input', pintarSusc);
+$('#sTabla').addEventListener('click', e => intentar(async () => {
+  const b = e.target.closest('button'); if (!b || b.dataset.s !== 'borrar') return;
+  const s = subs.find(x => x.id === b.dataset.id); if (!s) return;
+  if (!(await sitioConfirmar(`¿Dar de baja a ${s.email}? Se eliminará de la lista.`))) return;
+  await deleteDoc(docRef('awards_subscribers', s.id));
+  await registrar('Suscriptor dado de baja', s.email);
+  await cargarSusc();
+}));
+
+$('#xPases').onclick = () => intentar(async () => {
+  const s = await getDocs(collection(db, ...P('passes_2027')));
+  descargarCSV('pases.csv', ['Código', 'Rol', 'Nombre', 'Categoría / área', 'Estado', 'Activo', 'Fecha'],
+    s.docs.map(d => { const p = d.data(); return [p.code, p.role, p.name, p.category, p.status, p.active ? 'Sí' : 'No', p.dateCreated]; }));
+  await registrar('Exportación', 'Pases');
+});
+$('#xNominados').onclick = () => intentar(async () => {
+  const s = await getDocs(collection(db, ...P('awards_nominees')));
+  descargarCSV('nominados.csv', ['Nombre', 'Categoría', 'Votos', 'Seguidores', 'Enlace'],
+    s.docs.map(d => { const n = d.data(); return [n.nombre, n.categoria, n.votos || 0, n.seguidores, n.enlace]; }));
+  await registrar('Exportación', 'Nominados');
+});
+$('#xColab').onclick = () => intentar(async () => {
+  const s = await getDocs(collection(db, ...P('awards_colaboradores')));
+  descargarCSV('colaboradores.csv', ['Nombre', 'Enlace', 'Fecha'],
+    s.docs.map(d => { const c = d.data(); return [c.nombre, c.enlace, c.fechaRegistro]; }));
+  await registrar('Exportación', 'Colaboradores');
+});
+$('#xSusc').onclick = () => intentar(async () => {
+  const s = await getDocs(collection(db, ...P('awards_subscribers')));
+  const vistos = new Set();
+  const filas = [];
+  s.docs.forEach(d => {
+    const x = d.data(); const e = String(x.email || '').trim().toLowerCase();
+    if (!e || vistos.has(e)) return;
+    vistos.add(e); filas.push([e, x.fechaRegistro, x.source || '']);
+  });
+  descargarCSV('suscriptores.csv', ['Correo', 'Fecha', 'Origen'], filas);
+  await registrar('Exportación', `Suscriptores (${filas.length} únicos)`);
+});
+$('#xVotos').onclick = () => intentar(async () => {
+  const s = await getDocs(collection(db, ...P('awards_nominees')));
+  descargarCSV('votos.csv', ['Categoría', 'Nombre', 'Votos'],
+    s.docs.map(d => { const n = d.data(); return [n.categoria, n.nombre, n.votos || 0]; })
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])) || b[2] - a[2]));
+  await registrar('Exportación', 'Resultados de votación');
+});
+
+async function cargarLog() {
+  const s = await getDocs(query(collection(db, ...P('awards_log')), orderBy('fecha', 'desc'), limit(100)));
+  $('#lTabla').innerHTML = s.docs.map(d => {
+    const x = d.data();
+    return `<tr><td>${esc(String(x.fecha || '').replace('T', ' ').slice(0, 16))}</td><td>${esc(x.email)}</td><td>${esc(x.accion)}</td><td>${esc(x.detalle)}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">Sin registros</td></tr>';
+}
+</script>
+</body>
+</html>
