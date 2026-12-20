@@ -85,11 +85,19 @@ window.mostrarFormularioEditar = function (id) {
   const nom = nominadosData.find(n => n.id === id), cancel = $('#modalContenido .btn-modal.cancel');
   if (!nom || !cancel) return;
   cancel.insertAdjacentHTML('beforebegin',
-    `<button class="btn-modal cancel" id="ddCom">${t('com')} (${(nom.comentarios || []).length})</button>
+    `<button class="btn-modal" id="ddPase">Generar pase</button>
+    <button class="btn-modal cancel" id="ddCom">${t('com')} (${(nom.comentarios || []).length})</button>
      <button class="btn-modal danger" id="ddDel">${t('del')}</button>`);
   $('#ddCom').onclick = () => abrirModalHTML(`<h3 class="modal-title">${esc(nom.nombre)}</h3>
     <div style="max-height:50vh;overflow-y:auto">${(nom.comentarios || []).map(c => `<p style="padding:10px 0;border-bottom:1px solid var(--border-color);font-size:14px">${esc(c)}</p>`).join('') || `<p style="text-align:center;color:var(--text-muted)">${t('nocom')}</p>`}</div>
     <button class="btn-modal cancel" id="ddBk">${t('back')}</button>`);
+  $('#ddPase').onclick = async () => {
+    try {
+      const code = await window.Pases.crear(window.fb, { role: 'nominee', name: nom.nombre, category: nom.categoria });
+      window.abrirModalHTML('<div id="paseContenedor"></div>');
+      window.Pases.mostrar($('#paseContenedor'), { code, role: 'nominee', name: nom.nombre, category: nom.categoria });
+    } catch (e) { console.error(e); alert('No se pudo generar el pase. Revisa la conexión.'); }
+  };
   $('#ddDel').onclick = async () => {
     if (!confirm(t('confirmDel'))) return;
     try { const { db, appId, doc } = window.fb, m = await import(FS);
