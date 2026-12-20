@@ -807,6 +807,8 @@
         .footer-legal a { color: var(--text-muted); text-decoration: none; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s ease; }
         .footer-legal a:hover { color: #7dd3fc; }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script src="passes.js"></script>
 </head>
 <body>
 
@@ -1161,10 +1163,10 @@
                 mani_origen_desc: "Inspirados en \"Daydreamer\", la icónica canción que abre el álbum debut de Adele (19), estos premios celebran a quienes soñaron en grande y convirtieron su admiración por la artista en un punto de encuentro, arte y comunidad.",
                 mani_proposito_tit: "El Propósito", mani_proposito_desc: "Reconocer el trabajo incansable de los creadores de contenido, administradores de fanpages, editores, analistas musicales y miembros activos que mantienen vivo el legado cultural de Adele en todas las plataformas digitales.",
                 mani_logo_tit: "El Significado del Logo", mani_logo_desc: "La \"D\" monumental representa la unidad del fandom, mientras que el micrófono vintage en su centro evoca la esencia del canto y la voz. Las pequeñas siluetas integradas rinden honor a cada fan individual que apoya este proyecto.",
-                cat_titulo: "Categorías Principales", cat_1_tit: "Creador del Año",
+                cat_titulo: "Categorías Principales", cat_1_tit: "Creador del Año (Content Creator of the Year)",
                 cat_1_desc: "Otorgado al canal o cuenta que haya producido el mejor contenido visual, informativo o de análisis sobre la carrera de la artista.",
-                cat_2_tit: "Mejor comunidad", cat_2_desc: "Destinado al miembro más activo, solidario y dedicado dentro de las plataformas de la comunidad (TikTok, Instagram, grupos, etc).",
-                cat_3_tit: "Creatividad del Año", cat_3_desc: "Dirigido a los diseñadores, editores de video y artistas gráficos que destacan por la calidad estética de sus creaciones inspiradas en Adele.",
+                cat_2_tit: "Leyenda de la Comunidad (Hometown Glory Legend)", cat_2_desc: "Destinado al miembro más activo, solidario y dedicado dentro de las plataformas de la comunidad (TikTok, Instagram, grupos, etc).",
+                cat_3_tit: "Mejor Edición/Arte Fan (Chasing Pavements Creative Award)", cat_3_desc: "Dirigido a los diseñadores, editores de video y artistas gráficos que destacan por la calidad estética de sus creaciones inspiradas en Adele.",
                 galardon_titulo: "El Valor del Galardón", galardon_desc: "Más que una simple distinción, obtener un Daydreamer Award representa el máximo estatus de respeto dentro de la comunidad: un reconocimiento que valida el tiempo, la dedicación y el amor por la música de Adele, inmortalizando el nombre del ganador en la historia del fandom.",
                 nom_titulo: "Comunidades y Creadores Nominados", colab_titulo: "Colaboradores de los Premios",
                 popup_title: `Suscríbete a actualizaciones de <span style="color: #7dd3fc;">ADELE</span>`,
@@ -1180,10 +1182,10 @@
                 mani_origen_desc: "Inspired by \"Daydreamer\", the iconic opening track from Adele's debut album (19), these awards celebrate those who dreamt big and turned their admiration for the artist into a meeting point, art, and community.",
                 mani_proposito_tit: "The Purpose", mani_proposito_desc: "To recognize the tireless work of content creators, fanpage administrators, editors, music analysts, and active members who keep Adele's cultural legacy alive across all digital platforms.",
                 mani_logo_tit: "The Meaning of the Logo", mani_logo_desc: "The monumental \"D\" represents the unity of the fandom, while the vintage microphone at its center evokes the essence of singing and voice. The small integrated silhouettes honor every individual fan who supports this project.",
-                cat_titulo: "Main Categories", cat_1_tit: "Creator of the Year",
+                cat_titulo: "Main Categories", cat_1_tit: "Content Creator of the Year",
                 cat_1_desc: "Awarded to the channel or account that has produced the best visual, informative, or analytical content about the artist's career.",
-                cat_2_tit: "Best Community", cat_2_desc: "Destined for the most active, supportive, and dedicated member within the community's platforms (TikTok, Instagram, fan groups, etc).",
-                cat_3_tit: "Creativity of the Year", cat_3_desc: "Directed at designers, video editors, and graphic artists who stand out for the aesthetic quality of their Adele-inspired creations.",
+                cat_2_tit: "Hometown Glory Legend", cat_2_desc: "Destined for the most active, supportive, and dedicated member within the community's platforms (TikTok, Instagram, fan groups, etc).",
+                cat_3_tit: "Chasing Pavements Creative Award", cat_3_desc: "Directed at designers, video editors, and graphic artists who stand out for the aesthetic quality of their Adele-inspired creations.",
                 galardon_titulo: "The Value of the Award", galardon_desc: "More than just a distinction, winning a Daydreamer Award represents the highest status of respect within the community: a recognition that validates time, dedication, and love for Adele's music, immortalizing the winner's name in fandom history.",
                 nom_titulo: "Nominated Communities and Creators", colab_titulo: "Award Collaborators",
                 popup_title: `Subscribe for <span style="color: #7dd3fc;">ADELE</span> updates`,
@@ -1466,7 +1468,18 @@
                 const { data } = await res.json();
                 const { db, appId, collection, addDoc } = window.fb;
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'awards_colaboradores'), { nombre, enlace, imagenUrl: data.url, fechaRegistro: new Date().toISOString() });
-                mostrarMenuAdmin(); mostrarAlerta("Collaborator added", "fa-check", "#4CAF50");
+                const area = prompt('Área del colaborador (por ejemplo: Diseño, Curación, Difusión):', 'Staff') || 'Staff';
+                let codigoPase = null;
+                try { codigoPase = await window.Pases.crear(window.fb, { role: 'collaborator', name: nombre, category: area }); }
+                catch (errPase) { console.error(errPase); }
+                mostrarMenuAdmin();
+                if (codigoPase) {
+                    document.getElementById('alertContent').innerHTML = '<div id="paseContenedor"></div><button class="btn-classic" onclick="document.getElementById(\'alertOverlay\').classList.remove(\'active\')" style="margin-top:14px;">Cerrar</button>';
+                    document.getElementById('alertOverlay').classList.add('active');
+                    window.Pases.mostrar(document.getElementById('paseContenedor'), { code: codigoPase, role: 'collaborator', name: nombre, category: area });
+                } else {
+                    mostrarAlerta("Collaborator added, but its pass could not be created.", "fa-exclamation", "orange");
+                }
             } catch (e) { mostrarAlerta("Error", "fa-times", "red"); loader.style.display = 'none'; document.getElementById('btnGuardarColab').disabled = false; }
         }
  
