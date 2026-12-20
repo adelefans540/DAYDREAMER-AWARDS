@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex, nofollow">
     <title>Daydreamers Awards 2027 · Pase personal</title>
-    <meta name="description" content="Pase personal de los Daydreamers Awards 2027.">
+    <meta name="description" content="Pase personal de los Daydreamers Awards 2027: tu nominación, tus beneficios y tu certificado.">
     <link rel="icon" type="image/jpeg" href="logotipo-2.jpeg">
     <meta property="og:title" content="Daydreamers Awards 2027 · Pase personal">
     <meta property="og:type" content="website">
@@ -14,86 +14,278 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --bg-main: #f4f6f9; --text-main: #111318; --text-muted: #374151;
-            --nav-bg: rgba(244, 246, 249, 0.92); --card-bg: rgba(255, 255, 255, 0.86);
-            --border-color: rgba(100, 116, 139, 0.35); --input-bg: rgba(255, 255, 255, 0.92);
+            --accent-iridescent: linear-gradient(120deg, #ffffff 0%, #7dd3fc 25%, #e879f9 50%, #fbbf24 75%, #ffffff 100%);
+            --chrome-gradient: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #64748b 52%, #e2e8f0 100%);
             --accent-color: #7dd3fc;
+            --accent-secondary: #e879f9;
+            --gold: #fbbf24;
+            --bg-main: #f4f6f9;
+            --text-main: #111318;
+            --text-muted: #374151;
+            --nav-bg: rgba(244, 246, 249, 0.92);
+            --card-bg: rgba(255, 255, 255, 0.86);
+            --border-color: rgba(100, 116, 139, 0.35);
+            --input-bg: rgba(255, 255, 255, 0.92);
+            --bg-layer-opacity: 0.22;
+            --blend: multiply;
         }
         [data-theme="dark"] {
-            --bg-main: #050507; --text-main: #f3f4f6; --text-muted: #cbd5e1;
-            --nav-bg: rgba(5, 5, 7, 0.88); --card-bg: rgba(14, 17, 23, 0.78);
-            --border-color: rgba(226, 232, 240, 0.22); --input-bg: rgba(7, 9, 13, 0.85);
+            --bg-main: #050507;
+            --text-main: #f3f4f6;
+            --text-muted: #cbd5e1;
+            --nav-bg: rgba(5, 5, 7, 0.88);
+            --card-bg: rgba(14, 17, 23, 0.78);
+            --border-color: rgba(226, 232, 240, 0.22);
+            --input-bg: rgba(7, 9, 13, 0.85);
+            --bg-layer-opacity: 0.45;
+            --blend: screen;
         }
         * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; background: var(--bg-main); color: var(--text-main); font-family: 'Inter', Arial, sans-serif; transition: background-color .35s ease, color .35s ease; display: flex; flex-direction: column; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; min-height: 100vh; position: relative; overflow-x: hidden;
+            background-color: var(--bg-main); color: var(--text-main);
+            font-family: 'Inter', Arial, sans-serif;
+            display: flex; flex-direction: column;
+            transition: background-color .35s ease, color .35s ease;
+        }
         .font-gala { font-family: 'Cinzel', 'Montserrat', serif; }
 
-        header { display: flex; align-items: center; justify-content: space-between; padding: 14px 5%; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-color); }
-        header img { height: 44px; width: auto; max-width: 185px; object-fit: contain; }
-        .ctrls { display: flex; gap: 10px; }
-        .ctrl { min-width: 36px; height: 36px; padding: 0 11px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(255,255,255,.05); color: var(--text-main); font-weight: 700; font-size: .82rem; cursor: pointer; }
-        .ctrl:hover { background: var(--text-main); color: var(--bg-main); }
+        #single-page-bg {
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            background-image: url('fondo.207-1.jpeg'); background-position: center; background-repeat: no-repeat; background-size: cover;
+            mix-blend-mode: var(--blend); opacity: var(--bg-layer-opacity); pointer-events: none; z-index: 0;
+        }
+        #bg-video {
+            position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
+            z-index: 0; pointer-events: none;
+        }
+        #bg-video-overlay {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background: var(--bg-main); opacity: .6;
+        }
+        .ambient-glow {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(125, 211, 252, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(232, 121, 249, 0.12) 0%, transparent 45%);
+        }
 
-        main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 32px 18px 48px; }
-        .panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 18px; padding: 26px; box-shadow: 0 18px 46px rgba(0,0,0,.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        .title { font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: .14em; text-align: center; font-size: 1.15rem; margin: 0 0 6px; }
-        .sub { text-align: center; font-size: .9rem; color: var(--text-muted); margin: 0 0 20px; }
+        .top-header {
+            position: relative; z-index: 20; width: 100%; padding: 1rem 5%;
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .brand-link { display: inline-flex; align-items: center; text-decoration: none; transition: transform .3s ease, filter .3s ease; }
+        .brand-link:hover { transform: scale(1.03); filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.35)); }
+        .nav-logo-img { height: 44px; width: auto; max-width: 185px; object-fit: contain; display: block; mix-blend-mode: var(--blend); }
+        .header-controls { display: flex; align-items: center; gap: 10px; }
+        .ctrl-btn {
+            background: rgba(255,255,255,.05); border: 1px solid var(--border-color); color: var(--text-main);
+            min-width: 36px; height: 36px; padding: 0 11px; border-radius: 6px; font-size: .82rem; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all .25s cubic-bezier(.22,1,.36,1);
+        }
+        .ctrl-btn:hover { background: var(--text-main); color: var(--bg-main); border-color: var(--text-main); transform: translateY(-2px); }
 
-        form { display: flex; flex-direction: column; gap: 12px; }
-        input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-main); font-family: monospace; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; }
-        input:focus { outline: 2px solid var(--accent-color); outline-offset: 2px; }
-        .btn { display: inline-block; text-align: center; padding: 13px 16px; border-radius: 12px; font-family: 'Cinzel', serif; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; text-decoration: none; border: 1px solid var(--border-color); background: transparent; color: var(--text-main); cursor: pointer; }
-        .btn-primary { background: linear-gradient(90deg, #7dd3fc, #ffffff, #e879f9); color: #0b0d12; border: none; }
-        .btn:hover { filter: brightness(1.1); }
-        .btn-wide { width: 100%; }
-        .err { color: #f87171; font-size: .9rem; text-align: center; min-height: 1.2em; margin: 8px 0 0; }
+        .chrome-text {
+            background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 16px rgba(148,163,184,.3));
+        }
+        .chrome-title-large {
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 30%, #94a3b8 52%, #f8fafc 68%, #7dd3fc 88%, #e879f9 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 24px rgba(125,211,252,.35));
+        }
+        .flare-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(125,211,252,.8), #ffffff, rgba(232,121,249,.8), transparent); box-shadow: 0 0 14px rgba(125,211,252,.55); }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+            font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+            color: var(--accent-color); background: rgba(125,211,252,.1); border: 1px solid rgba(125,211,252,.35);
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: pulseDot 1.8s ease-in-out infinite; }
+        @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .55; } }
 
-        .pass { border-radius: 18px; padding: 24px; border: 1px solid var(--border-color); }
-        .pass-nominee { background: linear-gradient(135deg, rgba(125,211,252,.20), rgba(255,255,255,.04) 45%, rgba(148,163,184,.18)); box-shadow: 0 0 30px rgba(125,211,252,.18), inset 0 1px 0 rgba(255,255,255,.2); }
-        .pass-staff { background: linear-gradient(135deg, rgba(232,121,249,.20), rgba(255,255,255,.04) 45%, rgba(125,211,252,.14)); box-shadow: 0 0 30px rgba(232,121,249,.18), inset 0 1px 0 rgba(255,255,255,.2); }
-        .pass-label { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; opacity: .75; margin: 0 0 6px; }
-        .pass-name { font-family: 'Cinzel', serif; font-size: 1.5rem; margin: 0 0 4px; word-break: break-word; }
-        .pass-cat { font-size: .95rem; margin: 0 0 14px; color: var(--text-muted); }
-        .badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(125,211,252,.5); color: var(--accent-color); background: rgba(125,211,252,.1); margin-bottom: 14px; }
-        .msg { font-size: .95rem; line-height: 1.5; background: rgba(255,255,255,.05); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
-        .count { font-family: 'Cinzel', serif; font-size: 1.1rem; text-align: center; margin: 14px 0; letter-spacing: .06em; }
-        .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-        .foot { font-size: .75rem; color: var(--text-muted); text-align: center; margin-top: 18px; }
-        .link-out { font-size: .8rem; text-align: center; margin-top: 10px; }
+        .glass-panel {
+            background: var(--card-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color); box-shadow: 0 18px 46px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+            transition: border-color .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
+        }
+        .glass-panel:hover { border-color: rgba(125,211,252,.55); }
+
+        main { position: relative; z-index: 10; flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 36px 18px 56px; }
+        .hero { text-align: center; margin-bottom: 26px; }
+        .hero h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .14em; text-transform: uppercase; margin: 14px 0 8px; font-family: 'Cinzel', serif; }
+        .hero p { margin: 0 auto; max-width: 560px; color: var(--text-muted); font-size: .98rem; line-height: 1.6; }
+
         .hidden { display: none !important; }
+
+        .gate { padding: 28px 24px; border-radius: 20px; text-align: center; }
+        .gate-hint { color: var(--text-muted); font-size: .9rem; margin: 0 0 18px; line-height: 1.5; }
+        .code-input {
+            width: 100%; padding: 15px 16px; border-radius: 14px; border: 1px solid var(--border-color);
+            background: var(--input-bg); color: var(--text-main); font-family: monospace; font-size: 1.05rem;
+            letter-spacing: .08em; text-align: center; text-transform: uppercase;
+        }
+        .code-input:focus { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+            padding: 13px 18px; border-radius: 12px; font-family: 'Cinzel', serif; font-weight: 600;
+            letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; text-decoration: none;
+            border: 1px solid var(--border-color); background: transparent; color: var(--text-main); cursor: pointer;
+            transition: transform .2s ease, filter .2s ease;
+        }
+        .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn:disabled { opacity: .6; cursor: default; }
+        .btn-primary {
+            background: linear-gradient(90deg, #7dd3fc, #ffffff, #e879f9); color: #0b0d12; border: none;
+            box-shadow: 0 0 20px rgba(56,189,248,.3);
+        }
+        .btn-wide { width: 100%; }
+        .err { color: #f87171; font-size: .9rem; min-height: 1.3em; margin: 12px 0 0; }
+
+        .pass {
+            position: relative; overflow: hidden; border-radius: 22px; padding: 28px 24px 24px;
+            border: 1px solid rgba(255,255,255,.28); color: var(--text-main);
+            background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(14,17,23,.82) 42%, rgba(125,211,252,.18));
+            box-shadow: 0 0 42px rgba(125,211,252,.22), inset 0 1px 0 rgba(255,255,255,.25);
+        }
+        .pass-staff {
+            background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(14,17,23,.84) 42%, rgba(232,121,249,.24));
+            box-shadow: 0 0 42px rgba(232,121,249,.25), inset 0 1px 0 rgba(255,255,255,.25);
+        }
+        .pass::before {
+            content: ""; position: absolute; top: -50%; bottom: -50%; left: -60%; width: 40%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+            transform: skewX(-18deg); animation: sheen 6s ease-in-out infinite; pointer-events: none;
+        }
+        @keyframes sheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+        .pass-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .pass-label { font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; font-weight: 600; }
+        .pass-serial { font-family: monospace; font-size: .7rem; letter-spacing: .14em; opacity: .6; white-space: nowrap; }
+        .pass-name {
+            font-family: 'Cinzel', serif; font-size: clamp(1.4rem, 4vw, 1.9rem); margin: 4px 0 6px;
+            word-break: break-word; line-height: 1.2;
+            background: var(--chrome-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .pass-cat { font-size: .98rem; margin: 0 0 16px; color: var(--text-muted); }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 700; letter-spacing: .14em;
+            text-transform: uppercase; padding: 6px 12px; border-radius: 999px;
+            border: 1px solid rgba(125,211,252,.5); color: var(--accent-color); background: rgba(125,211,252,.1);
+        }
+        .badge-winner { border-color: rgba(251,191,36,.7); color: var(--gold); background: rgba(251,191,36,.12); }
+        .badge-staff { border-color: rgba(232,121,249,.6); color: #f0abfc; background: rgba(232,121,249,.12); }
+        .msg { font-size: .95rem; line-height: 1.6; background: rgba(255,255,255,.06); border-radius: 14px; padding: 14px 16px; margin: 18px 0 4px; border: 1px solid rgba(255,255,255,.08); }
+
+        .countdown-wrap { margin: 22px 0 6px; text-align: center; }
+        .countdown-label { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 10px; }
+        .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin: 0 auto; }
+        .cd-box { padding: 10px 4px; border-radius: 12px; border: 1px solid var(--border-color); background: rgba(255,255,255,.05); }
+        .cd-num { font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 700; display: block; }
+        .cd-unit { font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+        .countdown-done { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
+
+        .actions { display: grid; gap: 10px; margin-top: 20px; }
+        .actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+
+        .section-title { font-family: 'Cinzel', serif; text-transform: uppercase; letter-spacing: .14em; font-size: 1.15rem; text-align: center; margin: 44px 0 6px; }
+        .section-sub { text-align: center; color: var(--text-muted); font-size: .92rem; margin: 0 0 22px; }
+        .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .benefit { padding: 20px 18px; border-radius: 18px; border: 1px solid var(--border-color); background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform .35s cubic-bezier(.22,1,.36,1), border-color .35s ease; }
+        .benefit:hover { transform: translateY(-4px); border-color: rgba(125,211,252,.55); }
+        .benefit-icon {
+            width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; color: #0b0d12; background: linear-gradient(135deg, #7dd3fc, #ffffff, #e879f9); margin-bottom: 12px;
+        }
+        .benefit h3 { font-family: 'Cinzel', serif; font-size: .98rem; letter-spacing: .04em; margin: 0 0 6px; }
+        .benefit p { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--text-muted); }
+
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        footer {
+            position: relative; z-index: 10; text-align: center; padding: 22px 16px; font-size: .75rem;
+            background: var(--nav-bg); border-top: 1px solid var(--border-color); color: var(--text-muted);
+        }
+        footer .font-gala { color: var(--text-main); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+        footer p { margin: 0; max-width: 620px; margin-inline: auto; opacity: .85; }
+
+        .link-out { text-align: center; margin-top: 18px; font-size: .85rem; }
+        .link-out a { color: var(--text-muted); }
+
+        @media (prefers-reduced-motion: reduce) {
+            #bg-video { display: none; }
+            .pass::before { animation: none; display: none; }
+            .status-dot { animation: none; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+        @media (max-width: 520px) {
+            .countdown { grid-template-columns: repeat(2, 1fr); }
+            .header-controls .ctrl-btn { min-width: 34px; height: 34px; }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <a href="index.html"><img src="logotipo-2.jpeg" alt="Daydreamers Awards"></a>
-        <div class="ctrls">
-            <button id="langBtn" class="ctrl" type="button">ES</button>
-            <button id="themeBtn" class="ctrl" type="button" aria-label="Theme">◐</button>
+    <div id="single-page-bg" aria-hidden="true"></div>
+    <video id="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" disablepictureinpicture>
+        <source src="video-fondo.mp4" type="video/mp4">
+    </video>
+    <div id="bg-video-overlay" aria-hidden="true"></div>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="top-header">
+        <a href="index.html" class="brand-link" aria-label="Daydreamers Awards">
+            <img src="logotipo-2.jpeg" alt="Daydreamers Awards" class="nav-logo-img">
+        </a>
+        <div class="header-controls">
+            <button id="langToggle" class="ctrl-btn" type="button">ES</button>
+            <button id="themeToggle" class="ctrl-btn" type="button" aria-label="Theme"><i class="fas fa-sun"></i></button>
         </div>
     </header>
 
     <main>
-        <!-- Entrada manual -->
-        <section id="gate" class="panel">
-            <h1 class="title" id="tGateTitle">Pase personal</h1>
-            <p class="sub" id="tGateSub">Ingresa tu código para ver tu pase.</p>
+        <section class="hero">
+            <span class="status-pill"><span class="status-dot"></span><span data-i18n="pill">Pase oficial 2027</span></span>
+            <h1 class="chrome-title-large" data-i18n="hero_title">Daydreamers Awards</h1>
+            <div class="flare-line" style="max-width:420px;margin:14px auto 16px;"></div>
+            <p data-i18n="hero_sub">Tu espacio personal como nominado o colaborador de la edición 2027.</p>
+        </section>
+
+        <section id="gate" class="glass-panel gate">
+            <p class="gate-hint" data-i18n="gate_hint">Ingresa el código que te envió el equipo para ver tu pase.</p>
             <form id="unlockForm" autocomplete="off">
-                <input id="codeInput" type="text" inputmode="text" maxlength="30" placeholder="DDA27-NOM-XXXX-XXXX-XXXX" aria-label="Código">
-                <button class="btn btn-primary btn-wide" id="unlockBtn" type="submit">Unlock Pass</button>
+                <input id="codeInput" class="code-input" type="text" maxlength="30" placeholder="DDA27-NOM-XXXX-XXXX-XXXX" aria-label="Código" data-i18n-ph="code_ph">
+                <div style="height:12px"></div>
+                <button class="btn btn-primary btn-wide" id="unlockBtn" type="submit" data-i18n="unlock">Unlock Pass</button>
             </form>
             <p class="err" id="gateErr" role="status" aria-live="polite"></p>
         </section>
 
         <section id="passView" class="hidden">
-            <div id="passCard" class="pass"></div>
-            <p class="link-out"><a href="#" id="logout" style="color:var(--text-muted);">Salir de este pase</a></p>
-            <p class="foot" id="footNote"></p>
+            <article id="passCard" class="pass reveal"></article>
+
+            <section class="reveal" id="benefitsSection">
+                <h2 class="section-title" data-i18n="ben_title">Lo que incluye tu participación</h2>
+                <p class="section-sub" data-i18n="ben_sub">Beneficios de ser parte de los Daydreamers Awards 2027</p>
+                <div id="benefitsGrid" class="benefits"></div>
+            </section>
+
+            <p class="link-out"><a href="#" id="logout" data-i18n="logout">Salir de este pase</a></p>
         </section>
     </main>
+
+    <footer>
+        <p class="font-gala">© 2027 Daydreamers Awards</p>
+        <p data-i18n="footer_note">Proyecto comunitario sin fines de lucro creado por fans para el fandom global de Adele. Sin afiliación oficial con Adele, XL Recordings o Columbia Records.</p>
+    </footer>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -111,53 +303,61 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const APP_ID = 'adele-fans-app';
+        const basePath = (...rest) => ['artifacts', APP_ID, 'public', 'data', ...rest];
 
         const T = {
             en: {
-                gate_title: 'Personal Pass', gate_sub: 'Enter your code to see your pass.',
+                pill: 'Official Pass 2027', hero_title: 'Daydreamers Awards', hero_sub: 'Your personal space as a nominee or collaborator of the 2027 edition.',
+                gate_hint: 'Enter the code your team sent you to unlock your pass.', code_ph: 'DDA27-NOM-XXXX-XXXX-XXXX',
                 unlock: 'Unlock Pass', invalid: 'Invalid code or inactive pass.', conn: 'Connection error. Please try again.',
-                nominee_title: 'Official Nominee Pass 2027', staff_title: 'Official Staff / Collaborator Pass 2027',
-                category: 'Category', area: 'Area', status: 'Status', message: 'Message',
-                countdown: 'Gala countdown', kit: 'Download story kit', cert: 'My certificate',
-                group: 'Private group', assets: 'Official materials', logout: 'Leave this pass',
-                foot: 'This pass is personal. Do not share it publicly.', cert_note: 'Certificates are searchable on the certificates page.',
-                gala_passed: 'The gala has started!'
+                category: 'Category', area: 'Area', status: 'Status', serial: 'Serial',
+                nominee_title: 'Official Nominee Pass 2027', staff_title: 'Official Staff Pass 2027',
+                countdown: 'Gala countdown', days: 'Days', hours: 'Hours', mins: 'Min', secs: 'Sec', gala_passed: 'The gala has started!',
+                kit: 'Download story kit', cert: 'My certificate', group: 'Private group', assets: 'Official materials',
+                logout: 'Leave this pass', foot_pass: 'This pass is personal. Do not share it publicly.',
+                ben_title: 'What your participation includes', ben_sub: 'Benefits of being part of Daydreamers Awards 2027',
+                st_nominated: 'Nominated', st_winner: 'Winner', st_staff: 'Official Staff',
+                footer_note: 'A non-profit community project created by fans for Adele\'s global fandom. Not officially affiliated with Adele, XL Recordings, or Columbia Records.'
             },
             es: {
-                gate_title: 'Pase personal', gate_sub: 'Ingresa tu código para ver tu pase.',
+                pill: 'Pase oficial 2027', hero_title: 'Daydreamers Awards', hero_sub: 'Tu espacio personal como nominado o colaborador de la edición 2027.',
+                gate_hint: 'Ingresa el código que te envió el equipo para ver tu pase.', code_ph: 'DDA27-NOM-XXXX-XXXX-XXXX',
                 unlock: 'Desbloquear pase', invalid: 'Código no válido o pase desactivado.', conn: 'Error de conexión. Intenta de nuevo.',
+                category: 'Categoría', area: 'Área', status: 'Estado', serial: 'Nº',
                 nominee_title: 'Pase oficial de nominado 2027', staff_title: 'Pase oficial de colaborador 2027',
-                category: 'Categoría', area: 'Área', status: 'Estado', message: 'Mensaje',
-                countdown: 'Cuenta regresiva a la gala', kit: 'Descargar kit para historias', cert: 'Mi certificado',
-                group: 'Grupo privado', assets: 'Materiales oficiales', logout: 'Salir de este pase',
-                foot: 'Este pase es personal. No lo publiques.', cert_note: 'Los certificados se buscan en la página de certificados.',
-                gala_passed: '¡La gala ya comenzó!'
+                countdown: 'Cuenta regresiva a la gala', days: 'Días', hours: 'Horas', mins: 'Min', secs: 'Seg', gala_passed: '¡La gala ya comenzó!',
+                kit: 'Descargar kit para historias', cert: 'Mi certificado', group: 'Grupo privado', assets: 'Materiales oficiales',
+                logout: 'Salir de este pase', foot_pass: 'Este pase es personal. No lo publiques.',
+                ben_title: 'Lo que incluye tu participación', ben_sub: 'Beneficios de ser parte de los Daydreamers Awards 2027',
+                st_nominated: 'Nominado', st_winner: 'Ganador', st_staff: 'Equipo oficial',
+                footer_note: 'Proyecto comunitario sin fines de lucro creado por fans para el fandom global de Adele. Sin afiliación oficial con Adele, XL Recordings o Columbia Records.'
             }
         };
+
+        const BENEFITS_DEFAULT = {
+            nominee: [
+                { icon: 'fa-certificate', title_en: 'Official certificate', text_en: 'Download your official nominee certificate when the edition closes.', title_es: 'Certificado oficial', text_es: 'Descarga tu certificado oficial de nominado al cerrar la edición.' },
+                { icon: 'fa-share-nodes', title_en: 'Promo kit', text_en: 'Ready-to-post templates to announce your nomination on your stories.', title_es: 'Kit de promoción', text_es: 'Plantillas listas para anunciar tu nominación en tus historias.' },
+                { icon: 'fa-trophy', title_en: 'Official listing', text_en: 'Your name and category appear on the official nominees list of 2027.', title_es: 'Vitrina oficial', text_es: 'Tu nombre y categoría aparecen en la lista oficial de nominados 2027.' },
+                { icon: 'fa-users', title_en: 'Nominees community', text_en: 'Access to the private group where nominees share news and updates.', title_es: 'Comunidad de nominados', text_es: 'Acceso al grupo privado donde los nominados comparten novedades.' },
+                { icon: 'fa-bullhorn', title_en: 'Key dates', text_en: 'Your pass shows the countdown to the gala and the important dates.', title_es: 'Fechas clave', text_es: 'Tu pase muestra la cuenta regresiva a la gala y las fechas importantes.' }
+            ],
+            collaborator: [
+                { icon: 'fa-certificate', title_en: 'Staff certificate', text_en: 'Download your official collaborator certificate for your portfolio.', title_es: 'Certificado de colaborador', text_es: 'Descarga tu certificado oficial de colaborador para tu portafolio.' },
+                { icon: 'fa-folder-open', title_en: 'Official materials', text_en: 'Logos, color palettes and base templates for your work.', title_es: 'Materiales oficiales', text_es: 'Logotipos, paletas de color y plantillas base para tu trabajo.' },
+                { icon: 'fa-users', title_en: 'Team group', text_en: 'Private coordination space with the rest of the team.', title_es: 'Grupo del equipo', text_es: 'Espacio privado de coordinación con el resto del equipo.' },
+                { icon: 'fa-circle-play', title_en: 'Sneak peeks', text_en: 'See upcoming designs and announcements before anyone else.', title_es: 'Adelantos exclusivos', text_es: 'Mira diseños y anuncios próximos antes que nadie.' },
+                { icon: 'fa-star', title_en: 'Credited work', text_en: 'Your role is recognized in the official credits of the edition.', title_es: 'Trabajo reconocido', text_es: 'Tu rol queda reconocido en los créditos oficiales de la edición.' }
+            ]
+        };
+
         let lang = localStorage.getItem('dda_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
         let theme = localStorage.getItem('dda_theme') || 'dark';
-        const t = k => T[lang][k];
-
-        function applyTheme() { document.documentElement.setAttribute('data-theme', theme); }
-        function applyLang() {
-            document.documentElement.lang = lang;
-            document.getElementById('langBtn').textContent = lang === 'en' ? 'ES' : 'EN';
-            document.getElementById('tGateTitle').textContent = t('gate_title');
-            document.getElementById('tGateSub').textContent = t('gate_sub');
-            document.getElementById('unlockBtn').textContent = t('unlock');
-            document.getElementById('logout').textContent = t('logout');
-            document.getElementById('footNote').textContent = t('cert_note');
-        }
-        document.getElementById('langBtn').addEventListener('click', () => {
-            lang = lang === 'en' ? 'es' : 'en'; localStorage.setItem('dda_lang', lang); applyLang();
-            if (currentPass) render(currentPass);
-        });
-        document.getElementById('themeBtn').addEventListener('click', () => {
-            theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('dda_theme', theme); applyTheme();
-        });
+        const t = k => (T[lang][k] ?? T.en[k] ?? k);
 
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeUrl = u => (/^https:\/\//i.test(u || '') ? u : '');
+        const safeIcon = c => (/^fa-[a-z-]+$/.test(c || '') ? c : 'fa-star');
         function normalizarCodigo(input) {
             const s = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
             const m = s.match(/^DDA27(NOM|COL)([A-HJ-NP-Z2-9]{12})$/);
@@ -166,92 +366,175 @@
             return `DDA27-${m[1]}-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}`;
         }
 
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.querySelector('#themeToggle i');
+            if (icon) icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        function applyStatic() {
+            document.documentElement.lang = lang;
+            document.getElementById('langToggle').textContent = lang === 'en' ? 'ES' : 'EN';
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+            document.title = lang === 'es' ? 'Daydreamers Awards 2027 · Pase personal' : 'Daydreamers Awards 2027 · Personal Pass';
+        }
+        document.getElementById('langToggle').addEventListener('click', () => {
+            lang = lang === 'en' ? 'es' : 'en'; localStorage.setItem('dda_lang', lang);
+            applyStatic();
+            if (currentPass) render(currentPass, currentBenefits);
+        });
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('dda_theme', theme); applyTheme();
+        });
+
         let currentPass = null;
-        let countdownTimer = null;
+        let currentBenefits = null;
+        let cdTimer = null;
+        let config = null;
+
         const gate = document.getElementById('gate');
         const passView = document.getElementById('passView');
         const passCard = document.getElementById('passCard');
         const gateErr = document.getElementById('gateErr');
+        const setErr = m => { gateErr.textContent = m || ''; };
 
-        function setErr(msg) { gateErr.textContent = msg || ''; }
+        async function cargarConfig() {
+            if (config) return config;
+            try { config = (await getDoc(doc(db, ...basePath('awards_settings', 'config')))).data() || {}; }
+            catch (e) { config = {}; }
+            return config;
+        }
+        async function cargarBeneficios() {
+            try {
+                const snap = await getDoc(doc(db, ...basePath('awards_settings', 'benefits')));
+                const d = snap.exists() ? snap.data() : null;
+                if (d && (Array.isArray(d.nominee) || Array.isArray(d.collaborator))) return d;
+            } catch (e) { /* sin permiso o sin documento: se usan los de fábrica */ }
+            return BENEFITS_DEFAULT;
+        }
 
         async function buscar(raw) {
             const code = normalizarCodigo(raw);
             if (!code) { setErr(t('invalid')); return false; }
             try {
-                const snap = await getDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'passes_2027', code));
+                const snap = await getDoc(doc(db, ...basePath('passes_2027', code)));
                 if (!snap.exists() || snap.data().active !== true) { setErr(t('invalid')); return false; }
                 sessionStorage.setItem('dda_pass', code);
                 currentPass = snap.data();
-                render(currentPass);
+                currentBenefits = await cargarBeneficios();
+                render(currentPass, currentBenefits);
                 return true;
             } catch (e) {
-                const denied = e && e.code === 'permission-denied';
-                setErr(denied ? t('invalid') : t('conn'));
+                setErr(e && e.code === 'permission-denied' ? t('invalid') : t('conn'));
                 return false;
             }
         }
 
-        function render(p) {
+        function badgeFor(p) {
+            const s = String(p.status || '').toLowerCase();
+            if (p.role === 'collaborator') return { cls: 'badge badge-staff', text: t('st_staff') };
+            if (s.includes('winner') || s.includes('ganador')) return { cls: 'badge badge-winner', text: t('st_winner') };
+            return { cls: 'badge', text: t('st_nominated') };
+        }
+
+        function render(p, benefits) {
             setErr('');
             gate.classList.add('hidden');
             passView.classList.remove('hidden');
             const isNom = p.role === 'nominee';
             const extra = p.extraData || {};
-            const cls = isNom ? 'pass pass-nominee' : 'pass pass-staff';
-            const label = isNom ? t('nominee_title') : t('staff_title');
-            const catLabel = isNom ? t('category') : t('area');
+            const b = badgeFor(p);
             const group = safeUrl(extra.vipGroupLink);
             const assets = safeUrl(extra.assetsUrl);
             const kit = safeUrl(extra.kitUrl);
             const certLink = `certificados.html?q=${encodeURIComponent(p.name || '')}`;
-            const msg = extra.message ? `<div class="msg">${esc(extra.message)}</div>` : '';
-            const countdownHtml = isNom ? `<div class="count" id="countdown"></div>` : '';
+            const serial = String(p.code || '').slice(-4);
 
-            passCard.className = cls;
+            passCard.className = `pass reveal ${isNom ? '' : 'pass-staff'}`.trim();
             passCard.innerHTML = `
-                <p class="pass-label">${esc(label)}</p>
+                <div class="pass-top">
+                    <div>
+                        <p class="pass-label">${esc(isNom ? t('nominee_title') : t('staff_title'))}</p>
+                    </div>
+                    <span class="pass-serial">${esc(t('serial'))} ${esc(serial)}</span>
+                </div>
                 <h2 class="pass-name">${esc(p.name)}</h2>
-                <p class="pass-cat">${esc(catLabel)}: ${esc(p.category)}</p>
-                <span class="badge">${esc(t('status'))}: ${esc(p.status)}</span>
-                ${msg}
-                ${countdownHtml}
+                <p class="pass-cat">${esc(isNom ? t('category') : t('area'))}: <strong>${esc(p.category)}</strong></p>
+                <span class="${b.cls}"><i class="fas ${isNom ? 'fa-medal' : 'fa-id-badge'}"></i> ${esc(t('status'))}: ${esc(b.text)}</span>
+                ${extra.message ? `<div class="msg">${esc(extra.message)}</div>` : ''}
+                <div class="countdown-wrap" id="cdWrap"></div>
                 <div class="actions">
-                    ${isNom && kit ? `<a class="btn btn-primary btn-wide" href="${esc(kit)}" target="_blank" rel="noopener noreferrer">${esc(t('kit'))}</a>` : ''}
-                    ${!isNom && assets ? `<a class="btn btn-wide" href="${esc(assets)}" target="_blank" rel="noopener noreferrer">${esc(t('assets'))}</a>` : ''}
-                    ${group ? `<a class="btn btn-wide" href="${esc(group)}" target="_blank" rel="noopener noreferrer">${esc(t('group'))}</a>` : ''}
-                    <a class="btn btn-wide" href="${esc(certLink)}">${esc(t('cert'))}</a>
-                </div>`;
-            document.getElementById('footNote').textContent = t('cert_note');
-            if (isNom) startCountdown();
+                    ${isNom && kit ? `<a class="btn btn-primary btn-wide" href="${esc(kit)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-download"></i> ${esc(t('kit'))}</a>` : ''}
+                    <div class="actions-grid">
+                        ${!isNom && assets ? `<a class="btn btn-wide" href="${esc(assets)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-folder-open"></i> ${esc(t('assets'))}</a>` : ''}
+                        ${group ? `<a class="btn btn-wide" href="${esc(group)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-users"></i> ${esc(t('group'))}</a>` : ''}
+                        <a class="btn btn-wide" href="${esc(certLink)}"><i class="fas fa-certificate"></i> ${esc(t('cert'))}</a>
+                    </div>
+                </div>
+                <p class="pass-label" style="margin:18px 0 0;opacity:.6;">${esc(t('foot_pass'))}</p>`;
+
+            renderBenefits(p.role, benefits);
+            iniciarCuenta();
+            observarReveal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        async function startCountdown() {
-            clearInterval(countdownTimer);
-            try {
-                const cfg = (await getDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'awards_settings', 'config'))).data() || {};
-                const target = new Date(cfg.countdownDate);
-                const el = document.getElementById('countdown');
-                if (!el || isNaN(target)) return;
-                const tick = () => {
-                    const diff = target - new Date();
-                    if (diff <= 0) { el.textContent = t('gala_passed'); clearInterval(countdownTimer); return; }
-                    const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60;
-                    el.textContent = `${t('countdown')}: ${d}d ${h}h ${m}m`;
-                };
-                tick();
-                countdownTimer = setInterval(tick, 30000);
-            } catch (e) { /* sin fecha configurada: no se muestra */ }
+        function renderBenefits(role, benefits) {
+            const lista = (benefits && (role === 'nominee' ? benefits.nominee : benefits.collaborator)) || BENEFITS_DEFAULT[role === 'nominee' ? 'nominee' : 'collaborator'];
+            document.getElementById('benefitsGrid').innerHTML = (lista || []).map(item => {
+                const title = lang === 'es' ? (item.title_es || item.title_en) : (item.title_en || item.title_es);
+                const text = lang === 'es' ? (item.text_es || item.text_en) : (item.text_en || item.text_es);
+                return `<div class="benefit reveal">
+                    <div class="benefit-icon"><i class="fas ${safeIcon(item.icon)}"></i></div>
+                    <h3>${esc(title)}</h3>
+                    <p>${esc(text)}</p>
+                </div>`;
+            }).join('');
+        }
+
+        let revealObs = null;
+        function observarReveal() {
+            if (revealObs) revealObs.disconnect();
+            if (!('IntersectionObserver' in window)) {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+                return;
+            }
+            revealObs = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObs.observe(el));
+        }
+
+        async function iniciarCuenta() {
+            clearInterval(cdTimer);
+            const cfg = await cargarConfig();
+            const wrap = document.getElementById('cdWrap');
+            if (!wrap) return;
+            const target = new Date(cfg.countdownDate);
+            if (isNaN(target)) { wrap.innerHTML = ''; return; }
+            const label = cfg.countdownLabel ? esc(cfg.countdownLabel) : esc(t('countdown'));
+            wrap.innerHTML = `<p class="countdown-label">${label}</p><div class="countdown" id="cdBoxes"></div>`;
+            const box = document.getElementById('cdBoxes');
+            const tick = () => {
+                const diff = target - new Date();
+                if (diff <= 0) { wrap.innerHTML = `<p class="countdown-done">${esc(t('gala_passed'))}</p>`; clearInterval(cdTimer); return; }
+                const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
+                box.innerHTML = [[d, t('days')], [h, t('hours')], [m, t('mins')], [s, t('secs')]]
+                    .map(([n, u]) => `<div class="cd-box"><span class="cd-num">${String(n).padStart(2, '0')}</span><span class="cd-unit">${esc(u)}</span></div>`).join('');
+            };
+            tick();
+            cdTimer = setInterval(tick, 1000);
         }
 
         function logout() {
             sessionStorage.removeItem('dda_pass');
-            currentPass = null;
-            clearInterval(countdownTimer);
+            currentPass = null; currentBenefits = null;
+            clearInterval(cdTimer);
             passView.classList.add('hidden');
             gate.classList.remove('hidden');
             document.getElementById('codeInput').value = '';
             setErr('');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         document.getElementById('logout').addEventListener('click', e => { e.preventDefault(); logout(); });
 
@@ -264,7 +547,7 @@
         });
 
         applyTheme();
-        applyLang();
+        applyStatic();
         const fromUrl = new URLSearchParams(location.search).get('code');
         if (fromUrl) {
             history.replaceState(null, '', location.pathname);
