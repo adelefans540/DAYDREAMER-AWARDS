@@ -477,6 +477,8 @@
             .return-link span { display: none; }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+    <script src="passes.js"></script>
 </head>
 <body>
 
@@ -1086,7 +1088,15 @@
                     imagenUrl: imgbbData.data.url, votos: 0, fechaRegistro: new Date().toISOString()
                 });
 
-                abrirModalHTML(`<h3 class="modal-title" style="color:var(--accent-color);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
+                let codigoPase = null;
+                try { codigoPase = await window.Pases.crear(window.fb, { role: 'nominee', name: nombre, category: categoria }); }
+                catch (errPase) { console.error(errPase); alert('El nominado se guardó, pero no se pudo crear su pase. Podrás generarlo desde Editar.'); }
+                if (codigoPase) {
+                    abrirModalHTML('<div id="paseContenedor"></div><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>');
+                    window.Pases.mostrar(document.getElementById('paseContenedor'), { code: codigoPase, role: 'nominee', name: nombre, category: categoria });
+                } else {
+                    abrirModalHTML(`<h3 class="modal-title" style="color:var(--accent-color);">Nominado Añadido</h3><button class="btn-modal" onclick="mostrarFormularioAdmin()">Añadir Otro</button>`);
+                }
             } catch (error) {
                 console.error(error); alert("Error en el proceso.");
                 btnGuardar.disabled = false; loader.style.display = 'none';
