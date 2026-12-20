@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/jpeg" href="logotipo-2.jpeg">
-    <title>Daydreamers Awards 2027 - Información</title>
+    <title>Daydreamers Awards 2027 · Information</title>
     <meta name="description" content="Información, reglas y datos del proyecto Daydreamers Awards 2027.">
     <link rel="canonical" href="https://adelefans540.github.io/DAYDREAMER-AWARDS/informacion.html">
     <meta property="og:type" content="website">
@@ -12,14 +12,14 @@
     <meta property="og:title" content="Información · Daydreamers Awards 2027">
     <meta property="og:description" content="Información, reglas y datos del proyecto Daydreamers Awards 2027.">
     <meta property="og:url" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/informacion.html">
-    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta property="og:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="en_US">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Información · Daydreamers Awards 2027">
     <meta name="twitter:description" content="Información, reglas y datos del proyecto Daydreamers Awards 2027.">
-    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027.jpg">
+    <meta name="twitter:image" content="https://adelefans540.github.io/DAYDREAMER-AWARDS/og-2027-v2.jpg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
@@ -663,215 +663,297 @@
             <img src="logotipo-2.jpeg" alt="Daydreamers Awards" class="nav-logo-img">
         </a>
         <div class="nav-actions">
-            <button id="themeToggle" class="nav-btn" onclick="toggleTheme()" title="Cambiar Tema"><i class="fas fa-sun"></i></button>
-            <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Inicio</a>
+            <button id="themeToggle" class="nav-btn" onclick="toggleTheme()" data-i18n-title="theme_title" title="Change theme"><i class="fas fa-sun"></i></button>
+            <button id="langToggle" class="nav-btn" type="button" onclick="toggleInfoLang()">ES</button>
+            <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> <span data-i18n="nav_home">Home</span></a>
         </div>
     </nav>
 
     <header class="hero">
         <div class="hero-content reveal fade-left">
-            <h1>Todo sobre los Daydreamers Awards</h1>
-            <p>Documento Informativo y de Identidad del Evento</p>
+            <h1 data-i18n="hero_h1">Everything about the Daydreamers Awards</h1>
+            <p data-i18n="hero_p">Informational and identity document of the event</p>
         </div>
         <div class="hero-image reveal fade-right delay-1">
-            <img src="poster-2027.jpeg" alt="Daydreamer Awards Hero">
+            <img src="daydreamer.jpeg" alt="Daydreamers Awards hero image" data-i18n-alt="alt_hero">
         </div>
     </header>
 
     <div class="container">
-        
+
         <div class="info-grid">
             <section class="info-card shine-effect reveal scale-up" id="que-son">
-                <h2>¿Qué son los Daydreamers Awards?</h2>
-                <p>Los Daydreamers Awards son la máxima celebración virtual creada dentro de la comunidad de fans de Adele. Es un espacio dedicado exclusivamente a reconocer, aplaudir y agradecer el talento, la constancia y el tiempo que los fans invierten para mantener activo e informado al fandom.</p>
+                <h2 data-i18n="que_h2">What are the Daydreamers Awards?</h2>
+                <p data-i18n="que_p">The Daydreamers Awards are the biggest virtual celebration created within the Adele fan community. It is a space dedicated exclusively to recognizing, applauding and thanking the talent, consistency and time fans invest to keep the fandom active and informed.</p>
             </section>
 
             <section class="info-card shine-effect reveal scale-up delay-1" id="origen">
-                <h2>¿Cómo y por qué surgieron?</h2>
-                <p>La idea de crear estos premios surgió de una necesidad muy genuina: premiar y darle su merecido reconocimiento a aquellos fans que tienen mucho tiempo subiendo contenido de Adele y apoyando al fandom. Es una forma de decirles "gracias" por todas las horas de dedicación que le ponen a sus cuentas para que la comunidad siga unida y disfrutando de la música y el legado de Adele.</p>
+                <h2 data-i18n="origen_h2">How and why did they start?</h2>
+                <p data-i18n="origen_p">The idea for these awards came from a very genuine need: to reward and give proper recognition to the fans who have spent a long time sharing Adele's content and supporting the fandom. It is a way of saying "thank you" for all the hours they dedicate to their accounts so the community stays united and keeps enjoying Adele's music and legacy.</p>
             </section>
 
             <section class="info-card shine-effect reveal scale-up delay-2" id="organizadores" style="grid-column: 1 / -1; border-left: 1px solid var(--border-color); border-top: 4px solid var(--accent-color); text-align: center;">
-                <h2>¿Quiénes son los organizadores?</h2>
-                <p style="max-width: 800px; margin: 0 auto;">La organización y dirección total de los Daydreamers Awards está a cargo de la página ADELE_FANS. Ellos son los responsables de gestionar el evento, definir las dinámicas y llevar a cabo la premiación para toda la comunidad.</p>
+                <h2 data-i18n="org_h2">Who organizes it?</h2>
+                <p style="max-width: 800px; margin: 0 auto;" data-i18n="org_p">The overall organization and direction of the Daydreamers Awards is led by the ADELE_FANS page. They are responsible for managing the event, defining the dynamics and carrying out the awards ceremony for the whole community.</p>
             </section>
         </div>
 
         <section class="categories-section" id="categorias">
-            <h2 class="reveal">¿Cuáles son las Categorías Oficiales?</h2>
-            <p class="reveal delay-1">Para mantener el evento enfocado y darle un peso especial a cada premio, los Daydreamers Awards cuentan con 3 categorías oficiales:</p>
-            
+            <h2 class="reveal" data-i18n="cat_h2">What are the Official Categories?</h2>
+            <p class="reveal delay-1" data-i18n="cat_p">To keep the event focused and give each award its own weight, the Daydreamers Awards have 3 official categories:</p>
+
             <div class="categories-grid">
                 <div class="category-card shine-effect reveal scale-up delay-1">
-                    <img src="trofeo-daydreamer.jpg" alt="Premio Icono" class="category-icon">
-                    <h3>Creador del Año</h3>
-                    <p>El premio mayor para aquel fan o cuenta que se ha destacado por encima de todos por su constancia, calidad y el impacto de su contenido durante todo el año.</p>
+                    <img src="premio-award.jpeg" alt="Award icon" data-i18n-alt="alt_cat" class="category-icon">
+                    <h3 data-i18n="cat1_h">Creator of the Year</h3>
+                    <p data-i18n="cat1_p">The top award for the fan or account that has stood out above all others for its consistency, quality and the impact of its content throughout the year.</p>
                 </div>
-                
+
                 <div class="category-card shine-effect reveal scale-up delay-2">
-                    <img src="trofeo-daydreamer.jpg" alt="Premio Icono" class="category-icon">
-                    <h3>Creatividad del Año</h3>
-                    <p>Un reconocimiento directo al talento, la originalidad y la imaginación. Para ese fan que siempre sorprende con las mejores ediciones, videos o dinámicas creativas.</p>
+                    <img src="premio-award.jpeg" alt="Award icon" data-i18n-alt="alt_cat" class="category-icon">
+                    <h3 data-i18n="cat2_h">Creativity of the Year</h3>
+                    <p data-i18n="cat2_p">Direct recognition of talent, originality and imagination. For the fan who always surprises with the best edits, videos or creative dynamics.</p>
                 </div>
-                
+
                 <div class="category-card shine-effect reveal scale-up delay-3">
-                    <img src="trofeo-daydreamer.jpg" alt="Premio Icono" class="category-icon">
-                    <h3>Mejor Comunidad</h3>
-                    <p>Un premio dedicado a aplaudir a los grupos, cuentas o espacios que logran unir a los fans, creando un ambiente positivo, interactivo y de apoyo mutuo dentro del fandom.</p>
+                    <img src="premio-award.jpeg" alt="Award icon" data-i18n-alt="alt_cat" class="category-icon">
+                    <h3 data-i18n="cat3_h">Best Community</h3>
+                    <p data-i18n="cat3_p">An award dedicated to celebrating the groups, accounts or spaces that bring fans together, creating a positive, interactive and supportive atmosphere within the fandom.</p>
                 </div>
             </div>
         </section>
 
         <section class="frequency-section shine-effect reveal" id="frecuencia">
-            <h2>¿Cada cuánto se llevan a cabo?</h2>
-            <p>Es un evento de carácter anual. Se realiza una vez al año para poder recopilar, evaluar y celebrar todo el contenido y el esfuerzo que los fans han realizado a lo largo de los últimos 12 meses.</p>
+            <h2 data-i18n="freq_h">How often does it happen?</h2>
+            <p data-i18n="freq_p">It is an annual event. It takes place once a year to collect, evaluate and celebrate all the content and effort fans have put in over the last 12 months.</p>
         </section>
 
         <section class="gallery-section" id="galeria">
-            <h2 class="reveal">Galería</h2>
-            
+            <h2 class="reveal" data-i18n="gal_h">Gallery</h2>
+
             <div class="photo-gallery">
                 <div class="photo-item reveal">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/2f/b9/84/2fb984ef6de50c7c1fa7cbac29b2230b.jpg">
-                        <img src="https://i.pinimg.com/736x/6a/96/06/6a9606e15ac6f8644fc3e7e2b53c29ba.jpg" alt="Momento Daydreamers Awards 1">
+                        <img src="https://i.pinimg.com/736x/6a/96/06/6a9606e15ac6f8644fc3e7e2b53c29ba.jpg" alt="Daydreamers Awards moment 1" data-i18n-alt="alt_1">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-1">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/1200x/73/26/db/7326db3b48389439a8b0af3a0d0a2c24.jpg">
-                        <img src="https://i.pinimg.com/236x/18/98/d8/1898d88482989672bed839b4f929a141.jpg" alt="Momento Daydreamers Awards 2">
+                        <img src="https://i.pinimg.com/236x/18/98/d8/1898d88482989672bed839b4f929a141.jpg" alt="Daydreamers Awards moment 2" data-i18n-alt="alt_2">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-2">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/14/a6/08/14a608c67e4d6174a6f5bd29669f7061.jpg">
-                        <img src="https://i.pinimg.com/736x/eb/d9/40/ebd9402b68cb053a8d3a64129f7d733f.jpg" alt="Momento Daydreamers Awards 3">
+                        <img src="https://i.pinimg.com/736x/eb/d9/40/ebd9402b68cb053a8d3a64129f7d733f.jpg" alt="Daydreamers Awards moment 3" data-i18n-alt="alt_3">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-3">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/a9/ba/45/a9ba458c9cb02ac6ef3fab0f6092249b.jpg">
-                        <img src="https://i.pinimg.com/1200x/1a/e0/d5/1ae0d5fd1cff3d769f75d18a5e3e7ed5.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/1200x/1a/e0/d5/1ae0d5fd1cff3d769f75d18a5e3e7ed5.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/e0/7f/13/e07f1329fded037bb5bf29c378db9fe5.jpg">
-                        <img src="https://i.pinimg.com/736x/de/2d/5b/de2d5b6d3d4cf44251270096f23b1804.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/736x/de/2d/5b/de2d5b6d3d4cf44251270096f23b1804.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-1">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/26/0b/19/260b192da4bef9587970d6f4ba62124d.jpg">
-                        <img src="https://i.pinimg.com/1200x/77/93/3e/77933e464413eb11ad3132eb3f665871.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/1200x/77/93/3e/77933e464413eb11ad3132eb3f665871.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-2">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/c6/b6/e2/c6b6e28d90d7a936b923de62cc5ca81e.jpg">
-                        <img src="https://i.pinimg.com/736x/da/7b/90/da7b9033a255a4c9ce08d8df973a75d0.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/736x/da/7b/90/da7b9033a255a4c9ce08d8df973a75d0.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-3">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/f0/0d/aa/f00daa35c1ff98572e75c1706f53ea88.jpg">
-                        <img src="https://i.pinimg.com/736x/9c/69/b0/9c69b0c04e674905775ad8c22a01b087.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/736x/9c/69/b0/9c69b0c04e674905775ad8c22a01b087.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-1">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/1200x/a5/30/06/a5300610ff95e1c3cde5ea212411d95f.jpg">
-                        <img src="https://i.pinimg.com/736x/49/50/d8/4950d84b582c76a1a688b48f3212af9f.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/736x/49/50/d8/4950d84b582c76a1a688b48f3212af9f.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
                 <div class="photo-item reveal delay-2">
                     <picture>
                         <source media="(min-width: 768px)" srcset="https://i.pinimg.com/736x/dd/ed/df/ddeddf165c8e25d21cbbbdae33f8b08c.jpg">
-                        <img src="https://i.pinimg.com/736x/e5/a5/0a/e5a50af0bd03b6d15c713236679ec23f.jpg" alt="Momento Daydreamers Awards">
+                        <img src="https://i.pinimg.com/736x/e5/a5/0a/e5a50af0bd03b6d15c713236679ec23f.jpg" alt="Daydreamers Awards moment" data-i18n-alt="alt_m">
                     </picture>
                 </div>
 
             </div>
         </section>
-        
+
         <section class="contact-section" id="contacto">
-            <h2 class="reveal">Contacto y Comunicación</h2>
-            <p class="reveal delay-1">¿Tienes alguna duda, propuesta o comentario? Comunícate directamente con el equipo de organización.</p>
-            
+            <h2 class="reveal" data-i18n="contact_h">Contact and Communication</h2>
+            <p class="reveal delay-1" data-i18n="contact_p">Have a question, a proposal or a comment? Get in touch directly with the organizing team.</p>
+
             <div class="contact-card-container">
                 <div class="contact-info-card shine-effect reveal scale-up delay-1">
-                    <h3>Correo Electrónico</h3>
-                    <p>Para consultas directas, mensajes formales o colaboraciones con ADELE_FANS:</p>
+                    <h3 data-i18n="mail_h">Email</h3>
+                    <p data-i18n="mail_p">For direct questions, formal messages or collaborations with ADELE_FANS:</p>
                     <a href="mailto:adele.fans540@gmail.com" class="contact-email-link">adele.fans540@gmail.com</a>
                 </div>
 
                 <div class="contact-info-card shine-effect reveal scale-up delay-2">
-                    <h3>Más Canales</h3>
-                    <p>Sigue nuestras actualizaciones, avisos oficiales y dinámicas del evento:</p>
+                    <h3 data-i18n="chan_h">More Channels</h3>
+                    <p data-i18n="chan_p">Follow our updates, official announcements and event dynamics:</p>
                     <ul class="contact-links-list">
-                        <li><a href="https://www.instagram.com/adele_fans540/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i> Instagram Oficial de ADELE_FANS</a></li>
-                        <li><a href="https://www.tiktok.com/@adele_fans542" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i> TikTok Oficial de ADELE_FANS</a></li>
+                        <li><a href="https://www.instagram.com/adele_fans540/" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram"></i> <span data-i18n="ig_t">Official Instagram of ADELE_FANS</span></a></li>
+                        <li><a href="https://www.tiktok.com/@adele_fans542" target="_blank" rel="noopener noreferrer"><i class="fab fa-tiktok"></i> <span data-i18n="tk_t">Official TikTok of ADELE_FANS</span></a></li>
                     </ul>
                 </div>
             </div>
         </section>
-        
+
         <section class="values-section" id="valores">
-            <h2 class="reveal">Valores y Convivencia</h2>
-            <p class="reveal delay-1">Los Daydreamers Awards se rigen bajo principios de respeto, apoyo mutuo y celebración sana del fandom.</p>
-            
+            <h2 class="reveal" data-i18n="val_h">Values and Community Guidelines</h2>
+            <p class="reveal delay-1" data-i18n="val_p">The Daydreamers Awards are guided by principles of respect, mutual support and healthy celebration of the fandom.</p>
+
             <div class="values-grid">
                 <div class="value-card shine-effect reveal scale-up delay-1">
-                    <h3>Respeto y Empatía</h3>
-                    <p>Fomentamos un entorno seguro y positivo para todos los creadores y seguidores, evitando cualquier tipo de rivalidad tóxica.</p>
+                    <h3 data-i18n="val1_h">Respect and Empathy</h3>
+                    <p data-i18n="val1_p">We foster a safe and positive environment for all creators and followers, avoiding any kind of toxic rivalry.</p>
                 </div>
-                
+
                 <div class="value-card shine-effect reveal scale-up delay-2">
-                    <h3>Juego Limpio</h3>
-                    <p>Reconocemos la constancia y el esfuerzo genuino de las cuentas, valorando el trabajo que cada uno aporta a la comunidad de Adele.</p>
+                    <h3 data-i18n="val2_h">Fair Play</h3>
+                    <p data-i18n="val2_p">We recognize the consistency and genuine effort of accounts, valuing the work each one contributes to Adele's community.</p>
                 </div>
-                
+
                 <div class="value-card shine-effect reveal scale-up delay-3">
-                    <h3>Unión del Fandom</h3>
-                    <p>El propósito principal es mantener a la comunidad unida, celebrando juntos el amor por la música y el legado de nuestra artista.</p>
+                    <h3 data-i18n="val3_h">Fandom Unity</h3>
+                    <p data-i18n="val3_p">The main purpose is to keep the community united, celebrating together the love for music and the legacy of our artist.</p>
                 </div>
             </div>
         </section>
-        
+
         <section class="timeline-section" id="proceso">
-            <h2 class="reveal">Ciclo Anual del Evento</h2>
-            <p class="reveal delay-1">Así es como se desarrolla el proceso informativo y de recopilación a lo largo del año para los Daydreamers Awards.</p>
-            
+            <h2 class="reveal" data-i18n="tl_h">Annual Event Cycle</h2>
+            <p class="reveal delay-1" data-i18n="tl_p">This is how the informational and collection process unfolds throughout the year for the Daydreamers Awards.</p>
+
             <div class="timeline-grid">
                 <div class="timeline-card shine-effect reveal scale-up delay-1">
-                    <h3>1. Seguimiento Continuo</h3>
-                    <p>Durante todo el año, ADELE_FANS observa y recopila el esfuerzo, la constancia y las creaciones destacadas dentro de la comunidad.</p>
+                    <h3 data-i18n="tl1_h">1. Ongoing Monitoring</h3>
+                    <p data-i18n="tl1_p">Throughout the year, ADELE_FANS observes and collects the effort, consistency and standout creations within the community.</p>
                 </div>
-                
+
                 <div class="timeline-card shine-effect reveal scale-up delay-2">
-                    <h3>2. Evaluación y Selección</h3>
-                    <p>Se analizan las cuentas y creadores que han mantenido activo al fandom, seleccionando a los referentes de cada categoría oficial.</p>
+                    <h3 data-i18n="tl2_h">2. Evaluation and Selection</h3>
+                    <p data-i18n="tl2_p">Accounts and creators who have kept the fandom active are analyzed, and the leaders of each official category are selected.</p>
                 </div>
-                
+
                 <div class="timeline-card shine-effect reveal scale-up delay-3">
-                    <h3>3. Gran Anuncio Anual</h3>
-                    <p>Se publica el informe y la revelación oficial de los destacados del año en una celebración virtual exclusiva para los fans.</p>
+                    <h3 data-i18n="tl3_h">3. Annual Big Announcement</h3>
+                    <p data-i18n="tl3_p">The official report and the reveal of the year's standouts are published in a virtual celebration exclusive to fans.</p>
                 </div>
             </div>
         </section>
     </div>
 
     <script>
+        // ---------- Traductor (ES / EN) ----------
+        const I18N = {
+            en: {
+                theme_title: "Change theme", nav_home: "Home", hero_h1: "Everything about the Daydreamers Awards",
+                hero_p: "Informational and identity document of the event", alt_hero: "Daydreamers Awards hero image",
+                que_h2: "What are the Daydreamers Awards?",
+                que_p: "The Daydreamers Awards are the biggest virtual celebration created within the Adele fan community. It is a space dedicated exclusively to recognizing, applauding and thanking the talent, consistency and time fans invest to keep the fandom active and informed.",
+                origen_h2: "How and why did they start?",
+                origen_p: "The idea for these awards came from a very genuine need: to reward and give proper recognition to the fans who have spent a long time sharing Adele's content and supporting the fandom. It is a way of saying \"thank you\" for all the hours they dedicate to their accounts so the community stays united and keeps enjoying Adele's music and legacy.",
+                org_h2: "Who organizes it?",
+                org_p: "The overall organization and direction of the Daydreamers Awards is led by the ADELE_FANS page. They are responsible for managing the event, defining the dynamics and carrying out the awards ceremony for the whole community.",
+                cat_h2: "What are the Official Categories?",
+                cat_p: "To keep the event focused and give each award its own weight, the Daydreamers Awards have 3 official categories:",
+                alt_cat: "Award icon",
+                cat1_h: "Creator of the Year", cat1_p: "The top award for the fan or account that has stood out above all others for its consistency, quality and the impact of its content throughout the year.",
+                cat2_h: "Creativity of the Year", cat2_p: "Direct recognition of talent, originality and imagination. For the fan who always surprises with the best edits, videos or creative dynamics.",
+                cat3_h: "Best Community", cat3_p: "An award dedicated to celebrating the groups, accounts or spaces that bring fans together, creating a positive, interactive and supportive atmosphere within the fandom.",
+                freq_h: "How often does it happen?", freq_p: "It is an annual event. It takes place once a year to collect, evaluate and celebrate all the content and effort fans have put in over the last 12 months.",
+                gal_h: "Gallery", alt_1: "Daydreamers Awards moment 1", alt_2: "Daydreamers Awards moment 2", alt_3: "Daydreamers Awards moment 3", alt_m: "Daydreamers Awards moment",
+                contact_h: "Contact and Communication", contact_p: "Have a question, a proposal or a comment? Get in touch directly with the organizing team.",
+                mail_h: "Email", mail_p: "For direct questions, formal messages or collaborations with ADELE_FANS:",
+                chan_h: "More Channels", chan_p: "Follow our updates, official announcements and event dynamics:",
+                ig_t: "Official Instagram of ADELE_FANS", tk_t: "Official TikTok of ADELE_FANS",
+                val_h: "Values and Community Guidelines", val_p: "The Daydreamers Awards are guided by principles of respect, mutual support and healthy celebration of the fandom.",
+                val1_h: "Respect and Empathy", val1_p: "We foster a safe and positive environment for all creators and followers, avoiding any kind of toxic rivalry.",
+                val2_h: "Fair Play", val2_p: "We recognize the consistency and genuine effort of accounts, valuing the work each one contributes to Adele's community.",
+                val3_h: "Fandom Unity", val3_p: "The main purpose is to keep the community united, celebrating together the love for music and the legacy of our artist.",
+                tl_h: "Annual Event Cycle", tl_p: "This is how the informational and collection process unfolds throughout the year for the Daydreamers Awards.",
+                tl1_h: "1. Ongoing Monitoring", tl1_p: "Throughout the year, ADELE_FANS observes and collects the effort, consistency and standout creations within the community.",
+                tl2_h: "2. Evaluation and Selection", tl2_p: "Accounts and creators who have kept the fandom active are analyzed, and the leaders of each official category are selected.",
+                tl3_h: "3. Annual Big Announcement", tl3_p: "The official report and the reveal of the year's standouts are published in a virtual celebration exclusive to fans."
+            },
+            es: {
+                theme_title: "Cambiar tema", nav_home: "Inicio", hero_h1: "Todo sobre los Daydreamers Awards",
+                hero_p: "Documento informativo y de identidad del evento", alt_hero: "Daydreamer Awards Hero",
+                que_h2: "¿Qué son los Daydreamers Awards?",
+                que_p: "Los Daydreamers Awards son la máxima celebración virtual creada dentro de la comunidad de fans de Adele. Es un espacio dedicado exclusivamente a reconocer, aplaudir y agradecer el talento, la constancia y el tiempo que los fans invierten para mantener activo e informado al fandom.",
+                origen_h2: "¿Cómo y por qué surgieron?",
+                origen_p: "La idea de crear estos premios surgió de una necesidad muy genuina: premiar y darle su merecido reconocimiento a aquellos fans que tienen mucho tiempo subiendo contenido de Adele y apoyando al fandom. Es una forma de decirles \"gracias\" por todas las horas de dedicación que le ponen a sus cuentas para que la comunidad siga unida y disfrutando de la música y el legado de Adele.",
+                org_h2: "¿Quiénes son los organizadores?",
+                org_p: "La organización y dirección total de los Daydreamers Awards está a cargo de la página ADELE_FANS. Ellos son los responsables de gestionar el evento, definir las dinámicas y llevar a cabo la premiación para toda la comunidad.",
+                cat_h2: "¿Cuáles son las Categorías Oficiales?",
+                cat_p: "Para mantener el evento enfocado y darle un peso especial a cada premio, los Daydreamers Awards cuentan con 3 categorías oficiales:",
+                alt_cat: "Premio Icono",
+                cat1_h: "Creador del Año", cat1_p: "El premio mayor para aquel fan o cuenta que se ha destacado por encima de todos por su constancia, calidad y el impacto de su contenido durante todo el año.",
+                cat2_h: "Creatividad del Año", cat2_p: "Un reconocimiento directo al talento, la originalidad y la imaginación. Para ese fan que siempre sorprende con las mejores ediciones, videos o dinámicas creativas.",
+                cat3_h: "Mejor Comunidad", cat3_p: "Un premio dedicado a aplaudir a los grupos, cuentas o espacios que logran unir a los fans, creando un ambiente positivo, interactivo y de apoyo mutuo dentro del fandom.",
+                freq_h: "¿Cada cuánto se llevan a cabo?", freq_p: "Es un evento de carácter anual. Se realiza una vez al año para poder recopilar, evaluar y celebrar todo el contenido y el esfuerzo que los fans han realizado a lo largo de los últimos 12 meses.",
+                gal_h: "Galería", alt_1: "Momento Daydreamers Awards 1", alt_2: "Momento Daydreamers Awards 2", alt_3: "Momento Daydreamers Awards 3", alt_m: "Momento Daydreamers Awards",
+                contact_h: "Contacto y Comunicación", contact_p: "¿Tienes alguna duda, propuesta o comentario? Comunícate directamente con el equipo de organización.",
+                mail_h: "Correo Electrónico", mail_p: "Para consultas directas, mensajes formales o colaboraciones con ADELE_FANS:",
+                chan_h: "Más Canales", chan_p: "Sigue nuestras actualizaciones, avisos oficiales y dinámicas del evento:",
+                ig_t: "Instagram Oficial de ADELE_FANS", tk_t: "TikTok Oficial de ADELE_FANS",
+                val_h: "Valores y Convivencia", val_p: "Los Daydreamers Awards se rigen bajo principios de respeto, apoyo mutuo y celebración sana del fandom.",
+                val1_h: "Respeto y Empatía", val1_p: "Fomentamos un entorno seguro y positivo para todos los creadores y seguidores, evitando cualquier tipo de rivalidad tóxica.",
+                val2_h: "Juego Limpio", val2_p: "Reconocemos la constancia y el esfuerzo genuino de las cuentas, valorando el trabajo que cada uno aporta a la comunidad de Adele.",
+                val3_h: "Unión del Fandom", val3_p: "El propósito principal es mantener a la comunidad unida, celebrando juntos el amor por la música y el legado de nuestra artista.",
+                tl_h: "Ciclo Anual del Evento", tl_p: "Así es como se desarrolla el proceso informativo y de recopilación a lo largo del año para los Daydreamers Awards.",
+                tl1_h: "1. Seguimiento Continuo", tl1_p: "Durante todo el año, ADELE_FANS observa y recopila el esfuerzo, la constancia y las creaciones destacadas dentro de la comunidad.",
+                tl2_h: "2. Evaluación y Selección", tl2_p: "Se analizan las cuentas y creadores que han mantenido activo al fandom, seleccionando a los referentes de cada categoría oficial.",
+                tl3_h: "3. Gran Anuncio Anual", tl3_p: "Se publica el informe y la revelación oficial de los destacados del año en una celebración virtual exclusiva para los fans."
+            }
+        };
+        let infoLang = localStorage.getItem('dda_lang') || ((navigator.language || '').startsWith('es') ? 'es' : 'en');
+
+        function applyInfoLang() {
+            const d = I18N[infoLang];
+            document.documentElement.lang = infoLang;
+            document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k] !== undefined) el.innerHTML = d[k]; });
+            document.querySelectorAll('[data-i18n-alt]').forEach(el => { const k = el.dataset.i18nAlt; if (d[k] !== undefined) el.alt = d[k]; });
+            document.querySelectorAll('[data-i18n-title]').forEach(el => { const k = el.dataset.i18nTitle; if (d[k] !== undefined) el.title = d[k]; });
+            document.getElementById('langToggle').textContent = infoLang === 'en' ? 'ES' : 'EN';
+            document.title = infoLang === 'es' ? 'Daydreamers Awards 2027 · Información' : 'Daydreamers Awards 2027 · Information';
+        }
+        function toggleInfoLang() {
+            infoLang = infoLang === 'en' ? 'es' : 'en';
+            localStorage.setItem('dda_lang', infoLang);
+            applyInfoLang();
+        }
+
+        // ---------- Fondo que cambia con el scroll ----------
         const bgImages = [
             "url('fondo.207-1.jpeg')",
             "url('fondo.2027-2.jpeg')",
@@ -902,12 +984,9 @@
         }
 
         document.addEventListener("DOMContentLoaded", function() {
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.15
-            };
+            applyInfoLang();
 
+            const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
             const observer = new IntersectionObserver((entries, obs) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
@@ -916,7 +995,6 @@
                     }
                 });
             }, observerOptions);
-
             document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
             const progressBar = document.getElementById('scrollProgress');
@@ -928,5 +1006,6 @@
             }, { passive: true });
         });
     </script>
+
 </body>
 </html>
