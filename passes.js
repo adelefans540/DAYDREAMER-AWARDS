@@ -1,20 +1,18 @@
 /* Pases personales 2027 (nominados y colaboradores).
    Librería compartida del panel admin: genera el código, guarda el pase en Firestore,
-   y muestra la tarjeta con el QR, botones para copiar enlace y mensaje, descargar el QR
-   y abrir el pase para probarlo. Mantiene el mismo estilo visual que el sitio. */
+   copia los enlaces privados por rol y muestra la tarjeta con el QR. */
 (function () {
   'use strict';
 
   const APP_ID = 'adele-fans-app';
   const PAGE_URL = 'https://adelefans540.github.io/DAYDREAMER-AWARDS/acceso.html';
   // 32 caracteres. Se excluyen 0, 1, I y O para que no se confundan al leer o escribir.
-  // 32 es potencia de 2, así que cada byte aleatorio elige una letra sin sesgo.
   const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const CAMPOS_ENLACE = ['vipGroupLink', 'assetsUrl', 'sneakPeeksUrl', 'kitUrl'];
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Código DDA27-NOM-XXXX-XXXX-XXXX (nominados) o DDA27-COL-XXXX-XXXX-XXXX (colaboradores).
-  // 12 caracteres de 32 posibles = 60 bits: no se puede adivinar por fuerza bruta.
   function generarCodigo(role) {
     const bytes = new Uint8Array(12);
     crypto.getRandomValues(bytes);
@@ -23,7 +21,6 @@
     return `DDA27-${role === 'nominee' ? 'NOM' : 'COL'}-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
   }
 
-  // Acepta el código con o sin guiones, en mayúsculas o minúsculas. Devuelve null si no es válido.
   function normalizarCodigo(input) {
     const s = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const m = s.match(/^DDA27(NOM|COL)([A-HJ-NP-Z2-9]{12})$/);
@@ -42,41 +39,62 @@
       : `¡Hola, ${info.name}! Gracias por formar parte del equipo de los Daydreamers Awards 2027 (${info.category}). Tu pase de colaborador está aquí (no lo compartas con nadie): ${info.link}`;
   }
 
-  // Enlaces por rol guardados en awards_private/pass_links (solo lo lee el admin).
-  // Así los enlaces de WhatsApp y Drive NO quedan visibles en el código público de la página.
-  const CAMPOS_ENLACE = ['vipGroupLink', 'assetsUrl', 'sneakPeeksUrl', 'kitUrl'];
+  // ---------- Enlaces privados por rol (awards_private/pass_links, solo lo lee el admin) ----------
+
+  // Lee el documento completo. Si no existe o falla la lectura, lanza error (no se oculta).
+  async function leerDocEnlaces(store) {
+    const snap = await store.getDoc(store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'awards_private', 'pass_links'));
+    if (!snap.exists()) throw new Error('No existe el documento awards_private/pass_links.');
+    return snap.data();
+  }
+
+  // Deja solo los campos válidos (https) de un bloque de rol.
+  function enlacesValidos(bloque) {
+    const out = {};
+    for (const k of CAMPOS_ENLACE) {
+      if (bloque && typeof bloque[k] === 'string' && /^https:\/\//i.test(bloque[k])) out[k] = bloque[k];
+    }
+    return out;
+  }
+
+  // Muestra qué enlaces lee el panel, sin escribir nada. Úsalo para comprobar antes de aplicar.
+  async function leerEnlaces(store) {
+    const doc = await leerDocEnlaces(store);
+    return { collaborator: enlacesValidos(doc.collaborator), nominee: enlacesValidos(doc.nominee) };
+  }
+
+  // Para crear pases: si no se pueden leer los enlaces, el pase se crea sin ellos (y se avisa).
   async function linksDelRol(store, role) {
     try {
-      const snap = await store.getDoc(store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'awards_private', 'pass_links'));
-      const bloque = (snap.exists() ? snap.data() : {})[role] || {};
-      const out = {};
-      for (const k of CAMPOS_ENLACE) {
-        if (typeof bloque[k] === 'string' && /^https:\/\//i.test(bloque[k])) out[k] = bloque[k];
-      }
-      return out;
+      const doc = await leerDocEnlaces(store);
+      return enlacesValidos(doc[role]);
     } catch (err) {
-      console.warn('No se pudieron leer los enlaces del rol', role, err);
+      console.warn('Pase creado sin enlaces: no se pudo leer pass_links.', err);
       return {};
     }
   }
 
-  // Aplica los enlaces de su rol a TODOS los pases existentes (úsalo una vez tras cambiar los enlaces).
-  // Devuelve cuántos pases se actualizaron.
+  // Copia los enlaces de cada rol a TODOS los pases existentes.
+  // Falla si no puede leer pass_links, para no fingir que se aplicó.
   async function aplicarEnlacesAPases(store) {
+    const enlaces = await leerEnlaces(store);
     const col = store.collection(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027');
     const snap = await store.getDocs(col);
-    const cache = {};
-    let n = 0;
+    let actualizados = 0;
+    const omitidos = [];
     for (const d of snap.docs) {
       const data = d.data();
-      if (!cache[data.role]) cache[data.role] = await linksDelRol(store, data.role);
-      await store.updateDoc(d.ref, { extraData: { ...(data.extraData || {}), ...cache[data.role] } });
-      n++;
+      const e = enlaces[data.role] || {};
+      if (Object.keys(e).length === 0) { omitidos.push(d.id); continue; }
+      await store.updateDoc(d.ref, { extraData: { ...(data.extraData || {}), ...e } });
+      actualizados++;
     }
-    return n;
+    const resumen = { pasesEncontrados: snap.size, actualizados: actualizados, omitidos: omitidos, enlacesLeidos: enlaces };
+    console.log('aplicarEnlacesAPases:', resumen);
+    return resumen;
   }
 
-  // store = { db, doc, setDoc, getDoc, appId } (las funciones de Firestore que ya expone cada página)
+  // store = { db, doc, setDoc, getDoc, getDocs, collection, updateDoc, appId } (las funciones que expone cada página)
   async function crear(store, { role, name, category, status, extra }) {
     const code = generarCodigo(role);
     const ref = store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027', code);
@@ -93,11 +111,10 @@
     return code;
   }
 
-  // Estilos del botón, con el mismo lenguaje visual del sitio (bordes finos, redondeados)
+  // ---------- Tarjeta del pase en el panel ----------
   const BTN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:1px solid rgba(226,232,240,.3);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;cursor:pointer;font:600 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
   const BTN_MAIN = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border:none;background:linear-gradient(90deg,#7dd3fc,#ffffff,#e879f9);color:#0b0d12;border-radius:10px;cursor:pointer;font:700 12px Inter,Arial,sans-serif;letter-spacing:.04em;text-decoration:none;';
 
-  // Pinta la tarjeta del pase y el QR dentro de `el`.
   function mostrar(el, info) {
     const link = linkPase(info.code);
     const isNom = info.role === 'nominee';
@@ -164,5 +181,5 @@
     });
   }
 
-  window.Pases = { generarCodigo, normalizarCodigo, linkPase, mensaje, crear, mostrar, aplicarEnlacesAPases };
+  window.Pases = { generarCodigo, normalizarCodigo, linkPase, mensaje, crear, mostrar, leerEnlaces, aplicarEnlacesAPases };
 })();
