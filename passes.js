@@ -74,6 +74,14 @@
     }
   }
 
+  // Rol de un pase: el campo role si es válido; si no, el que indica su código (DDA27-NOM / DDA27-COL).
+  function rolDelPase(data, id) {
+    if (data.role === 'nominee' || data.role === 'collaborator') return data.role;
+    if (/^DDA27-NOM-/.test(id)) return 'nominee';
+    if (/^DDA27-COL-/.test(id)) return 'collaborator';
+    return null;
+  }
+
   // Copia los enlaces de cada rol a TODOS los pases existentes.
   // Falla si no puede leer pass_links, para no fingir que se aplicó.
   async function aplicarEnlacesAPases(store) {
@@ -82,14 +90,18 @@
     const snap = await store.getDocs(col);
     let actualizados = 0;
     const omitidos = [];
+    const roles = {};
     for (const d of snap.docs) {
       const data = d.data();
-      const e = enlaces[data.role] || {};
+      const rol = rolDelPase(data, d.id);
+      roles[d.id] = { roleGuardado: data.role === undefined ? '(sin campo)' : data.role, rolUsado: rol };
+      const e = rol ? (enlaces[rol] || {}) : {};
       if (Object.keys(e).length === 0) { omitidos.push(d.id); continue; }
-      await store.updateDoc(d.ref, { extraData: { ...(data.extraData || {}), ...e } });
+      // Normaliza el rol del pase y le copia sus enlaces
+      await store.updateDoc(d.ref, { role: rol, extraData: { ...(data.extraData || {}), ...e } });
       actualizados++;
     }
-    const resumen = { pasesEncontrados: snap.size, actualizados: actualizados, omitidos: omitidos, enlacesLeidos: enlaces };
+    const resumen = { pasesEncontrados: snap.size, actualizados: actualizados, omitidos: omitidos, roles: roles, enlacesLeidos: enlaces };
     console.log('aplicarEnlacesAPases:', resumen);
     return resumen;
   }
