@@ -42,10 +42,25 @@
   // ---------- Enlaces privados por rol (awards_private/pass_links, solo lo lee el admin) ----------
 
   // Lee el documento completo. Si no existe o falla la lectura, lanza error (no se oculta).
+  // Quita espacios sobrantes de los nombres y de los valores (al escribir en la consola de Firebase
+  // es fácil dejar un espacio al final, por ejemplo "collaborator " o " assetsUrl").
+  function limpiarClaves(obj) {
+    const out = {};
+    for (const [k, v] of Object.entries(obj || {})) {
+      const nk = String(k).trim();
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        out[nk] = limpiarClaves(v);
+      } else {
+        out[nk] = typeof v === 'string' ? v.trim() : v;
+      }
+    }
+    return out;
+  }
+
   async function leerDocEnlaces(store) {
     const snap = await store.getDoc(store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'awards_private', 'pass_links'));
     if (!snap.exists()) throw new Error('No existe el documento awards_private/pass_links.');
-    return snap.data();
+    return limpiarClaves(snap.data());
   }
 
   // Deja solo los campos válidos (https) de un bloque de rol.
