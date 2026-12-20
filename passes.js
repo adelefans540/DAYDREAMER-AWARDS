@@ -18,6 +18,7 @@
     return `DDA27-${role === 'nominee' ? 'NOM' : 'COL'}-${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
   }
 
+
   function normalizarCodigo(input) {
     const s = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const m = s.match(/^DDA27(NOM|COL)([A-HJ-NP-Z2-9]{12})$/);
@@ -36,6 +37,36 @@
       : `¡Hola, ${info.name}! Gracias por formar parte del equipo de los Daydreamers Awards 2027 (${info.category}). Tu pase de colaborador está aquí (no lo compartas con nadie): ${info.link}`;
   }
 
+  const CAMPOS_ENLACE = ['vipGroupLink', 'assetsUrl', 'sneakPeeksUrl', 'kitUrl'];
+  async function linksDelRol(store, role) {
+    try {
+      const snap = await store.getDoc(store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'awards_private', 'pass_links'));
+      const bloque = (snap.exists() ? snap.data() : {})[role] || {};
+      const out = {};
+      for (const k of CAMPOS_ENLACE) {
+        if (typeof bloque[k] === 'string' && /^https:\/\//i.test(bloque[k])) out[k] = bloque[k];
+      }
+      return out;
+    } catch (err) {
+      console.warn('No se pudieron leer los enlaces del rol', role, err);
+      return {};
+    }
+  }
+
+  async function aplicarEnlacesAPases(store) {
+    const col = store.collection(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027');
+    const snap = await store.getDocs(col);
+    const cache = {};
+    let n = 0;
+    for (const d of snap.docs) {
+      const data = d.data();
+      if (!cache[data.role]) cache[data.role] = await linksDelRol(store, data.role);
+      await store.updateDoc(d.ref, { extraData: { ...(data.extraData || {}), ...cache[data.role] } });
+      n++;
+    }
+    return n;
+  }
+
   async function crear(store, { role, name, category, status, extra }) {
     const code = generarCodigo(role);
     const ref = store.doc(store.db, 'artifacts', store.appId || APP_ID, 'public', 'data', 'passes_2027', code);
@@ -47,7 +78,7 @@
       status: status || (role === 'nominee' ? 'Nominated' : 'Official Staff'),
       dateCreated: new Date().toISOString().slice(0, 10),
       active: true,
-      extraData: extra || {}
+      extraData: { ...(await linksDelRol(store, role)), ...(extra || {}) }
     });
     return code;
   }
@@ -121,5 +152,5 @@
     });
   }
 
-  window.Pases = { generarCodigo, normalizarCodigo, linkPase, mensaje, crear, mostrar };
+  window.Pases = { generarCodigo, normalizarCodigo, linkPase, mensaje, crear, mostrar, aplicarEnlacesAPases };
 })();
